@@ -13,8 +13,7 @@ import { resolveReviewVariantId, ReviewPhoto } from '@/services/review.service';
 import { useSubmitReviewMutation } from '../api/review.mutations';
 import { toPlainText } from '@/utils/normalize-text';
 import { MAX_FONT_SCALE } from '@/lib/theme/font-scale';
-import { AgreementContent } from '@/features/agreements/components/agreement-content';
-import { KVKK_DISCLOSURE_NOTICE } from '@/features/agreements/data/kvkk-disclosure-notice';
+import { LegalDocumentContent } from '@/features/legal-documents/components/legal-document-content';
 import { ReviewSheetInfoView } from './review-sheet-info-view';
 
 const MAX_COMMENT = 2000;
@@ -184,9 +183,9 @@ export function OrderReviewSheet({
             ))}
           </ReviewSheetInfoView>
         ) : view === 'disclosure' ? (
-          // Kayıt ve giriş ekranlarının açtığı Aydınlatma Metni ile aynı kaynak (HMA-77)
+          // Kayıt ve giriş ekranlarının açtığı Aydınlatma Metni ile aynı belge (connect, dash'ten güncellenir)
           <ReviewSheetInfoView onBack={() => setView('form')} testID="order-review-disclosure">
-            <AgreementContent blocks={KVKK_DISCLOSURE_NOTICE} />
+            <LegalDocumentContent slug="kisisel-verilerin-korunmasi" />
           </ReviewSheetInfoView>
         ) : (
           <YStack flex={1} justifyContent="space-between">

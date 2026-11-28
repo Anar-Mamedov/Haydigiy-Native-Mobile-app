@@ -2,7 +2,7 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import { OrderReviewSheet } from './order-review-sheet';
 import { renderWithTamagui } from '@/test/render-with-tamagui';
 import { ReviewTarget } from '@/types/review.types';
-import { KVKK_DISCLOSURE_NOTICE } from '@/features/agreements/data/kvkk-disclosure-notice';
+import { getLegalDocumentDto } from '@/services/legal-document.service';
 
 jest.mock('expo-router', () => ({
   usePathname: () => '/orders',
@@ -26,6 +26,10 @@ jest.mock('tamagui', () => {
 
   return { ...jest.requireActual('tamagui'), Sheet: SheetRoot };
 });
+
+jest.mock('@/services/legal-document.service', () => ({
+  getLegalDocumentDto: jest.fn(),
+}));
 
 jest.mock('../api/review.mutations', () => ({
   useSubmitReviewMutation: () => ({ isPending: false, mutateAsync: jest.fn() }),
@@ -54,7 +58,14 @@ describe('OrderReviewSheet', () => {
     expect(screen.getByPlaceholderText('Ürün hakkındaki düşüncelerinizi paylaşın.')).toBeTruthy();
   });
 
-  it('opens the shared Aydınlatma Metni inside the sheet and keeps the entered review', () => {
+  it('opens the shared Aydınlatma Metni inside the sheet and keeps the entered review', async () => {
+    jest.mocked(getLegalDocumentDto).mockResolvedValue({
+      slug: 'kisisel-verilerin-korunmasi',
+      title: 'Kişisel Verilerin Korunmasına İlişkin Aydınlatma Metni',
+      content: '## 1. Giriş\n\nVeri sorumlusu metni.\n',
+      version: 3,
+      published_at: '2026-11-18T00:00:00+03:00',
+    });
     renderWithTamagui(<OrderReviewSheet item={item} onOpenChange={jest.fn()} open orderId="order-1" />);
 
     const placeholder = 'Ürün hakkındaki düşüncelerinizi paylaşın.';
@@ -62,11 +73,10 @@ describe('OrderReviewSheet', () => {
 
     fireEvent.press(screen.getByRole('link', { name: 'Aydınlatma Metni' }));
 
-    // Kayıt ve giriş ekranlarıyla aynı metin: KVKK_DISCLOSURE_NOTICE
+    // Kayıt ve giriş ekranlarıyla aynı belge: connect'teki KVKK Aydınlatma Metni
     expect(screen.getByTestId('order-review-disclosure')).toBeTruthy();
-    const firstBlock = KVKK_DISCLOSURE_NOTICE[0];
-    expect(firstBlock.type).toBe('heading');
-    expect(screen.getByText((firstBlock as { text: string }).text)).toBeTruthy();
+    expect(await screen.findByText('1. Giriş')).toBeTruthy();
+    expect(getLegalDocumentDto).toHaveBeenCalledWith('kisisel-verilerin-korunmasi');
     expect(screen.queryByPlaceholderText(placeholder)).toBeNull();
 
     fireEvent.press(screen.getByText('Geri'));
