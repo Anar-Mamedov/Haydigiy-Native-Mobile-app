@@ -3,6 +3,7 @@ import { Image } from 'expo-image';
 import { type ImageStyle, type TextStyle, type ViewStyle } from 'react-native';
 import Markdown, {
   type ASTNode,
+  MarkdownIt,
   type MarkdownStyles,
   type RenderRules,
 } from 'react-native-markdown-renderer';
@@ -11,7 +12,20 @@ import { YStack, useTheme } from 'tamagui';
 type MarkdownContentProps = Readonly<{
   children: string;
   testID?: string;
+  /**
+   * Bağlantıya basılınca çağrılır (ör. site içi `/kisisel-verilerin-korunmasi` yolunu uygulama rotasına çevirmek için).
+   * Verilmezse adres cihazda açılır.
+   */
+  onLinkPress?: (url: string) => void;
+  /**
+   * Akıllı tipografi: düz tırnakları kıvrık tırnağa, `...` işaretini `…` karakterine çevirir. Yasal metinler gibi
+   * web ile birebir aynı görünmesi gereken içerikte kapatılır.
+   */
+  smartTypography?: boolean;
 }>;
+
+// Metni olduğu gibi gösterir; ham HTML çizilmez (markdown-it varsayılanı)
+const LITERAL_MARKDOWN = MarkdownIt({ typographer: false });
 
 const MARKDOWN_IMAGE_HANDLERS: string[] = [
   'https://',
@@ -51,7 +65,7 @@ function renderMarkdownImage(node: ASTNode) {
   );
 }
 
-export function MarkdownContent({ children, testID }: MarkdownContentProps) {
+export function MarkdownContent({ children, testID, onLinkPress, smartTypography = true }: MarkdownContentProps) {
   const theme = useTheme();
   const bodyColor = theme.color11.val;
   const headingColor = theme.color.val;
@@ -214,6 +228,8 @@ export function MarkdownContent({ children, testID }: MarkdownContentProps) {
       <Markdown
         allowedImageHandlers={MARKDOWN_IMAGE_HANDLERS}
         defaultImageHandler={null}
+        markdownit={smartTypography ? undefined : LITERAL_MARKDOWN}
+        onLinkPress={onLinkPress}
         rules={rules}
         style={styles}
       >
