@@ -1,5 +1,4 @@
 import { AgreementSection, MESAFELI_CLOSING, MESAFELI_INTRO, ONBILGI_SECTIONS } from './agreement-content';
-import { CANCELLATION_RETURN } from '@/features/info-pages/data/cancellation-return';
 import { RETURN_CONDITION_HIGHLIGHTS } from './return-policy-content';
 
 function textsOf(sections: AgreementSection[]): string[] {
@@ -15,7 +14,6 @@ const ALL_RETURN_TEXTS = [
   ...textsOf(MESAFELI_INTRO),
   ...textsOf(MESAFELI_CLOSING),
   ...textsOf(ONBILGI_SECTIONS),
-  ...CANCELLATION_RETURN.map((block) => ('term' in block ? `${block.term} ${block.text}` : block.text)),
   ...RETURN_CONDITION_HIGHLIGHTS,
 ];
 
