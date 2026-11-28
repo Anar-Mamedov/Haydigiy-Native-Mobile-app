@@ -10,12 +10,30 @@ const WEB_PAGE_SLUGS = ALL_PAGE_SLUGS.filter(
 );
 
 describe('info documents registry', () => {
-  it.each(INFO_DOCUMENT_SLUGS)('has a titled, non-empty document for %s', (slug) => {
+  it.each(INFO_DOCUMENT_SLUGS)('has a titled document for %s', (slug) => {
     const document = findInfoDocument(slug);
 
     expect(document?.slug).toBe(slug);
     expect(document?.title.length).toBeGreaterThan(0);
-    expect(document?.blocks.length).toBeGreaterThan(0);
+    if (document?.kind === 'local') expect(document.blocks.length).toBeGreaterThan(0);
+  });
+
+  it('serves every legal document from connect so dash edits reach the app (HMA-78)', () => {
+    const legal = INFO_DOCUMENT_SLUGS.filter((slug) => findInfoDocument(slug)?.kind === 'legal');
+
+    expect(legal.sort()).toEqual(
+      [
+        'acik-riza-metni',
+        'cerez-politikasi',
+        'gizlilik-politikasi',
+        'iptal-iade-kosullari',
+        'kisisel-verilerin-korunmasi',
+        'kullanim-kosullari',
+        'ticari-elektronik-ileti',
+        'uyelik-sozlesmesi',
+      ].sort(),
+    );
+    expect(findInfoDocument('hakkimizda')?.kind).toBe('local');
   });
 
   it('finds documents regardless of letter case', () => {
@@ -43,12 +61,6 @@ describe('info documents registry', () => {
     expect(WEB_PAGE_SLUGS).not.toContain('ticari-elektronik-ileti');
   });
 
-  it('shows the same disclosure on the KVKK page as the register form (HF-62)', () => {
-    const blocks = findInfoDocument('kisisel-verilerin-korunmasi')?.blocks ?? [];
-    expect(blocks[0]).toEqual({ type: 'heading', text: '1. Giriş' });
-    expect(blocks.some((block) => block.type === 'heading' && block.text === '9. Başvuru yöntemleri')).toBe(true);
-  });
-
   it('serves the privacy policy as a web page (HF-64)', () => {
     expect(findInfoDocument('gizlilik-politikasi')?.title).toBe('Gizlilik Politikası');
     expect(WEB_PAGE_SLUGS).toContain('gizlilik-politikasi');
@@ -70,9 +82,11 @@ describe('info documents registry', () => {
     });
   });
 
-  it('points every in-text link at a page the app can open', () => {
+  it('points every in-text link of the bundled pages at a page the app can open', () => {
     INFO_DOCUMENT_SLUGS.forEach((slug) => {
-      findInfoDocument(slug)?.blocks.forEach((block) => {
+      const document = findInfoDocument(slug);
+      if (document?.kind !== 'local') return;
+      document.blocks.forEach((block) => {
         if (block.type !== 'link') return;
         expect(resolveDeepLinkPath(block.href)).not.toBe('/');
       });

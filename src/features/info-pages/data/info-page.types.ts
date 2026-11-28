@@ -1,4 +1,5 @@
 import { AgreementBlock } from '@/features/agreements/data/agreement.types';
+import type { LegalDocumentSlug } from '@/types/legal-document.types';
 
 /**
  * Web'de kendi sayfası olan bilgi sayfaları. Slug'lar web yollarıyla birebir
@@ -29,12 +30,25 @@ export const STORE_PICKUP_SLUG = 'subeden-al';
 
 export type InfoPageSlug = InfoDocumentSlug | typeof STORE_PICKUP_SLUG;
 
-/** Başlık + içerik bloklarından oluşan statik metin sayfası. */
-export type InfoDocument = {
+/** Uygulamayla gelen statik metin sayfası (Hakkımızda, İşlem Rehberi). */
+export type LocalInfoDocument = {
+  kind: 'local';
   slug: InfoDocumentSlug;
   title: string;
   blocks: AgreementBlock[];
 };
+
+/**
+ * Yasal belge: metin connect'ten gelir, dash'ten güncellenir (HMA-78). `title`, belge yüklenene kadar
+ * başlıkta gösterilen yedek başlıktır.
+ */
+export type LegalInfoDocument = {
+  kind: 'legal';
+  slug: InfoDocumentSlug & LegalDocumentSlug;
+  title: string;
+};
+
+export type InfoDocument = LocalInfoDocument | LegalInfoDocument;
 
 /** Alt bilgi / yardım ekranındaki bağlantı satırı. */
 export type InfoPageLink = {
