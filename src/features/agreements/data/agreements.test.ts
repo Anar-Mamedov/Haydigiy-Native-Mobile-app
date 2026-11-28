@@ -1,4 +1,3 @@
-import { findInfoDocument } from '@/features/info-pages/data/info-documents';
 import { AUTH_LEGAL_DOCUMENTS } from '@/features/auth/constants/auth-legal-documents';
 import { AGREEMENTS } from './agreements';
 
@@ -10,17 +9,13 @@ describe('AGREEMENTS', () => {
     'shows the same document as the login/register screens in the “%s” section (HMA-77)',
     (id, slug) => {
       // Sözleşmeler'deki metin, giriş/kayıt ekranlarının açtığı belgeyle aynı olmalı
-      const authDocument = findInfoDocument(slug)?.blocks;
-      const section = AGREEMENTS.find((agreement) => agreement.id === id);
-
-      expect(authDocument).toBeDefined();
-      expect(section?.blocks).toBe(authDocument);
+      expect(AGREEMENTS.find((agreement) => agreement.id === id)?.slug).toBe(slug);
     },
   );
 
   it('lists every document once', () => {
-    const blocks = AGREEMENTS.map((agreement) => agreement.blocks);
+    const slugs = AGREEMENTS.map((agreement) => agreement.slug);
 
-    expect(new Set(blocks).size).toBe(AGREEMENTS.length);
+    expect(new Set(slugs).size).toBe(AGREEMENTS.length);
   });
 });

@@ -1,7 +1,8 @@
+import type { LegalDocumentSlug } from '@/types/legal-document.types';
+
 /**
- * Content model for the "Sözleşmeler" legal texts. Each agreement is a list of
- * blocks rendered generically, so the long static content lives as data instead
- * of bespoke components.
+ * Content model for the app's bundled info texts (Hakkımızda, İşlem Rehberi) and the
+ * order agreement sheets. Legal documents come from connect as Markdown instead.
  */
 export type AgreementBlock =
   | { type: 'paragraph'; text: string }
@@ -18,8 +19,9 @@ export type AgreementBlock =
    */
   | { type: 'link'; text: string; href: string };
 
+/** "Sözleşmeler" ekranındaki bölüm: metin connect'ten gelir (dash'ten güncellenir, HMA-78). */
 export type Agreement = {
   id: string;
   title: string;
-  blocks: AgreementBlock[];
+  slug: LegalDocumentSlug;
 };

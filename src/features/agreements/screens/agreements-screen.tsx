@@ -3,12 +3,14 @@ import { useRouter } from 'expo-router';
 import { YStack } from 'tamagui';
 import { AccordionSection, AppScreen, ScreenHeader } from '@/components/ui';
 import { AGREEMENTS } from '../data/agreements';
-import { AgreementContent } from '../components/agreement-content';
+import { LegalDocumentContent } from '@/features/legal-documents/components/legal-document-content';
+import { handleLinkPress } from '@/utils/link-handler';
 
 /**
- * "Sözleşmeler" — accordion of the company's legal texts (cookie policy, KVKK,
- * terms of use, framework agreement, disclosure). Static content; mirrors the
- * web accordion where each section toggles independently.
+ * "Sözleşmeler" — accordion of the company's legal texts (cookie policy, privacy
+ * policy, terms of use, framework agreement, disclosure). Texts come from connect
+ * (edited in dash) and load when a section opens; mirrors the web accordion where
+ * each section toggles independently.
  */
 export function AgreementsScreen() {
   const router = useRouter();
@@ -34,7 +36,11 @@ export function AgreementsScreen() {
             onToggle={() => toggle(agreement.id)}
             title={agreement.title}
           >
-            <AgreementContent blocks={agreement.blocks} />
+            <LegalDocumentContent
+              enabled={Boolean(openId[agreement.id])}
+              onLinkPress={handleLinkPress}
+              slug={agreement.slug}
+            />
           </AccordionSection>
         ))}
       </YStack>
