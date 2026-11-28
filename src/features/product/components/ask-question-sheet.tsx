@@ -8,6 +8,7 @@ import { Paragraph } from '@/components/ui/app-paragraph';
 import { AppButton, AppCheckbox, AppSheetOverlay, KeyboardAwareSheetScrollView } from '@/components/ui';
 import { useAuthStatus } from '@/features/auth/hooks/use-auth-status';
 import { useAskProductQuestionMutation } from '../api/product-questions.queries';
+import { infoPageRoute } from '@/features/info-pages/routes';
 import { toPlainText } from '@/utils/normalize-text';
 import { MAX_FONT_SCALE } from '@/lib/theme/font-scale';
 
@@ -252,7 +253,8 @@ export function AskQuestionSheet({ open, onClose, slug, productId }: AskQuestion
                     fontWeight="600"
                     onPress={() => {
                       onClose();
-                      router.push('/agreements');
+                      // Web soru penceresiyle aynı: Üyelik Sözleşmesi (Sözleşmeler ekranında yer almıyor)
+                      router.push(infoPageRoute('uyelik-sozlesmesi'));
                     }}
                     textDecorationLine="underline"
                   >
