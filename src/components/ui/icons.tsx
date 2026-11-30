@@ -24,6 +24,7 @@ import {
   CircleHelp as LucideCircleHelp,
   CircleSlash as LucideCircleSlash,
   CircleX as LucideCircleX,
+  Clapperboard as LucideClapperboard,
   ClipboardCheck as LucideClipboardCheck,
   Clock as LucideClock,
   Copy as LucideCopy,
@@ -148,6 +149,7 @@ export const CircleCheck = withFontScale(LucideCircleCheck);
 export const CircleHelp = withFontScale(LucideCircleHelp);
 export const CircleSlash = withFontScale(LucideCircleSlash);
 export const CircleX = withFontScale(LucideCircleX);
+export const Clapperboard = withFontScale(LucideClapperboard);
 export const ClipboardCheck = withFontScale(LucideClipboardCheck);
 export const Clock = withFontScale(LucideClock);
 export const Copy = withFontScale(LucideCopy);
