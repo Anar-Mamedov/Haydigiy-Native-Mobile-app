@@ -6,6 +6,8 @@ import {
   StoryContent,
   TextContent,
 } from '@/types/page-design.types';
+import { HomeInstagramShowcase } from '@/features/customer-satisfaction/components/home-instagram-showcase';
+import { HomeReviewShowcase } from '@/features/customer-satisfaction/components/home-review-showcase';
 import { HomeBannerSection } from './home-banner-section';
 import { HomeHeadingSection } from './home-heading-section';
 import { HomeProductShowcase } from './home-product-showcase';
@@ -41,6 +43,10 @@ export function HomeSection({ section, width }: HomeSectionProps) {
       return <HomeTextSection content={section.content as TextContent} />;
     case 'product_showcase':
       return <HomeProductShowcase content={section.content as ProductShowcaseContent} key={section.id} />;
+    case 'instagram_showcase':
+      return <HomeInstagramShowcase content={section.content} key={section.id} width={width} />;
+    case 'review_showcase':
+      return <HomeReviewShowcase content={section.content} key={section.id} width={width} />;
     default:
       return null;
   }
