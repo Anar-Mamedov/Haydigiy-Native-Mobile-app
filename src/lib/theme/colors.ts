@@ -135,3 +135,18 @@ export const NOTICE_BACKGROUND_COLOR = '#fff3e5';
 export const NOTICE_BACKGROUND_COLOR_DARK = 'rgba(255, 139, 0, 0.16)';
 export const NOTICE_BORDER_COLOR = '#ffdfbc';
 export const NOTICE_BORDER_COLOR_DARK = 'rgba(255, 139, 0, 0.4)';
+
+/**
+ * Instagram marka gradyanı (sarı → turuncu → pembe → mor → mavi). Müşteri Memnuniyeti kartlarındaki renkli logo
+ * bunu kullanır; bir gradyanın tek bir Tamagui token'ı olmadığı için durakları burada.
+ */
+export const INSTAGRAM_GRADIENT = ['#FEDA77', '#F58529', '#DD2A7B', '#8134AF', '#515BD4'] as const;
+
+/**
+ * Fotoğraf üzerine yazılan içerik (müşteri yorum kartı, koyu arka plan resmi üstündeki başlık) temadan bağımsızdır:
+ * fotoğraf hep aynı kaldığı için yazı beyaz, okunurluk koyu şerit yerine yalnız yazı gölgesiyle sağlanır
+ * (Haydigiy kararı; Müşteri Memnuniyeti brifi §1.6). Dolu yıldız sarısı da brifteki değerdir.
+ */
+export const PHOTO_OVERLAY_TEXT_COLOR = '#ffffff';
+export const PHOTO_OVERLAY_TEXT_SHADOW = 'rgba(0, 0, 0, 0.85)';
+export const PHOTO_REVIEW_STAR_COLOR = '#FDE047';
