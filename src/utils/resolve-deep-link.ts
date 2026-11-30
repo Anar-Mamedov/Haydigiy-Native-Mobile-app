@@ -92,6 +92,10 @@ const APP_INFO_PAGE_ROOT = '/bilgi';
  */
 export const WEB_MENU_LISTING_ROOTS: ReadonlySet<string> = new Set(['cok-satanlar', 'yeni-gelenler', 'indirimdekiler']);
 
+/** Müşteri Memnuniyeti sayfası; web `?sekme=yorumlar` ile yorumlar sekmesini açar (app'te aynı rota). */
+const CUSTOMER_SATISFACTION_ROOT = 'musteri-memnuniyeti';
+const CUSTOMER_SATISFACTION_PATH = '/musteri-memnuniyeti';
+
 /** Yardım sayfası; web `?kategori=` ile açılacak SSS kategorisini seçer. */
 const WEB_HELP_ROOT = 'yardim';
 const APP_HELP_PATH = '/help';
@@ -209,6 +213,11 @@ function helpPath(category: string | null): string {
   return category ? `${APP_HELP_PATH}?kategori=${encodeURIComponent(category)}` : APP_HELP_PATH;
 }
 
+/** Yalnızca `sekme` parametresini taşıyan Müşteri Memnuniyeti yolu (utm vb. atılır). */
+function customerSatisfactionPath(tab: string | null): string {
+  return tab === 'yorumlar' ? `${CUSTOMER_SATISFACTION_PATH}?sekme=yorumlar` : CUSTOMER_SATISFACTION_PATH;
+}
+
 /** `/blog`, `/blog/{slug}`, `/blog/kategori/{kategori}`; diğer her şey blog ana sayfası. */
 function resolveBlogPath(segments: string[]): string {
   const [, second, third] = segments;
@@ -299,6 +308,11 @@ export function resolveDeepLinkPath(input: string): string {
     // Yardım: web'in seçtiği SSS kategorisi korunur.
     if (first === WEB_HELP_ROOT) return helpPath(getQueryParam(search, 'kategori'));
     if (first === WEB_RETURN_HELP_ROOT) return helpPath(RETURN_HELP_CATEGORY);
+
+    // Müşteri Memnuniyeti: ürün slug'ı sanılmamalı; sekme korunur.
+    if (first === CUSTOMER_SATISFACTION_ROOT && segments.length === 1) {
+      return customerSatisfactionPath(getQueryParam(search, 'sekme'));
+    }
 
     // Bilinen web → app eşlemesi.
     if (WEB_TO_APP[first]) return WEB_TO_APP[first];

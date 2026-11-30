@@ -188,6 +188,15 @@ describe('resolveDeepLinkPath', () => {
   });
 
   it.each([
+    ['/musteri-memnuniyeti', '/musteri-memnuniyeti'],
+    ['/musteri-memnuniyeti?sekme=yorumlar', '/musteri-memnuniyeti?sekme=yorumlar'],
+    ['/musteri-memnuniyeti?utm_source=instagram&sekme=yorumlar', '/musteri-memnuniyeti?sekme=yorumlar'],
+    ['/musteri-memnuniyeti?sekme=baska', '/musteri-memnuniyeti'],
+  ])('opens the customer satisfaction screen for %s instead of a product', (webPath, appPath) => {
+    expect(resolveDeepLinkPath(`https://haydigiy.com${webPath}`)).toBe(appPath);
+  });
+
+  it.each([
     'hakkimizda',
     'islem-rehberi',
     'iptal-iade-kosullari',
