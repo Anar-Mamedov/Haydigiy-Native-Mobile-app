@@ -1,4 +1,10 @@
+import type { InternalAxiosRequestConfig } from 'axios';
 import { apiClient } from './axios';
+
+jest.mock('@/lib/storage/secure-storage', () => ({
+  clearAccessToken: jest.fn(),
+  getAccessToken: jest.fn(async () => 'oturum-tokeni'),
+}));
 
 type RejectedHandler = (error: unknown) => Promise<unknown>;
 
@@ -49,5 +55,27 @@ describe('apiClient response error logging', () => {
     await expect(handler(serverError())).rejects.toBeDefined();
 
     expect(consoleError).toHaveBeenCalledWith('🔴 API POST /payment-router', expect.objectContaining({ status: 422 }));
+  });
+});
+
+describe('apiClient request auth header', () => {
+  type FulfilledHandler = (config: InternalAxiosRequestConfig) => Promise<InternalAxiosRequestConfig>;
+  const getRequestHandler = (): FulfilledHandler => {
+    const manager = apiClient.interceptors.request as unknown as { handlers: { fulfilled: FulfilledHandler }[] };
+    return manager.handlers[0].fulfilled;
+  };
+  const baseConfig = () => ({ baseURL: 'https://api.example.com', headers: {} }) as unknown as InternalAxiosRequestConfig;
+
+  it('sends the session token by default', async () => {
+    const config = await getRequestHandler()(baseConfig());
+
+    expect(config.headers.Authorization).toBe('Bearer oturum-tokeni');
+  });
+
+  it('leaves the session token out for public endpoints that opt out', async () => {
+    const config = await getRequestHandler()({ ...baseConfig(), skipAuth: true });
+
+    expect(config.headers.Authorization).toBeUndefined();
+    expect(config.headers['X-Frontend-Key']).toBeDefined();
   });
 });

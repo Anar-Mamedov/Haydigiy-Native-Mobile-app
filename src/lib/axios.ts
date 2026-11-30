@@ -5,6 +5,11 @@ import { clearAccessToken, getAccessToken } from '@/lib/storage/secure-storage';
 declare module 'axios' {
   export interface AxiosRequestConfig {
     skipNetworkErrorLog?: boolean;
+    /**
+     * Herkese açık uçlarda (Müşteri Memnuniyeti vitrini) oturum token'ı gönderilmez; uç sözleşmesi
+     * kullanıcı oturumu taşımamayı istiyor ve yanıt kişiye göre değişmez.
+     */
+    skipAuth?: boolean;
   }
 }
 
@@ -24,7 +29,7 @@ apiClient.interceptors.request.use(async (config) => {
     config.baseURL = getRequiredApiBaseUrl();
   }
 
-  if (token) {
+  if (token && !config.skipAuth) {
     config.headers.Authorization = `Bearer ${token}`;
   }
 
