@@ -115,4 +115,26 @@ describe('hasHomeSectionContent', () => {
     expect(hasHomeSectionContent(section({ content: { items: [{ text: '' }] }, type: 'text' }))).toBe(false);
     expect(hasHomeSectionContent(section({ content: { items: [{ text: 'İade' }] }, type: 'text' }))).toBe(true);
   });
+
+  it('hides customer satisfaction strips whose posts or reviews arrive empty', () => {
+    const post = { id: '1', image_url: 'https://scontent.cdninstagram.com/a.jpg', permalink: 'https://www.instagram.com/p/A/' };
+    const review = {
+      id: 7,
+      image_url: 'https://cdn.haydigiy.com/reviews/a.jpg',
+      product: { name: 'Bluz', slug: 'bluz-123' },
+      rating: 5,
+    };
+
+    expect(hasHomeSectionContent(section({ content: { posts: [post] }, type: 'instagram_showcase' }))).toBe(true);
+    expect(hasHomeSectionContent(section({ content: { posts: [] }, type: 'instagram_showcase' }))).toBe(false);
+    expect(hasHomeSectionContent(section({ content: { reviews: [review] }, type: 'review_showcase' }))).toBe(true);
+    expect(hasHomeSectionContent(section({ content: { reviews: [] }, type: 'review_showcase' }))).toBe(false);
+  });
+
+  it('skips section types this build does not know instead of crashing', () => {
+    const unknown = section({ content: { items: [] }, type: 'future_section' as Section['type'] });
+
+    expect(hasHomeSectionContent(unknown)).toBe(false);
+    expect(buildHomeRows([unknown])).toEqual([]);
+  });
 });

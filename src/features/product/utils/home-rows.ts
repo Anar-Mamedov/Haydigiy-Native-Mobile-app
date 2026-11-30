@@ -6,6 +6,7 @@ import {
   StoryContent,
   TextContent,
 } from '@/types/page-design.types';
+import { mapInstagramShowcase, mapReviewShowcase } from '@/features/customer-satisfaction/api/customer-satisfaction.mapper';
 import { mapProductShowcaseContent } from '../api/product-showcase.mapper';
 import { HOME_SECTION_GAP } from './home-layout';
 
@@ -54,6 +55,11 @@ export function hasHomeSectionContent(section: Section): boolean {
       return ((section.content as TextContent).items ?? []).some((item) => Boolean(item.text));
     case 'product_showcase':
       return mapProductShowcaseContent(section.content as ProductShowcaseContent).products.length > 0;
+    // Dizi boşsa (bölüm/Instagram kapalı ya da sunucu hatası) şerit başlığıyla birlikte hiç yer kaplamaz.
+    case 'instagram_showcase':
+      return mapInstagramShowcase(section.content).posts.length > 0;
+    case 'review_showcase':
+      return mapReviewShowcase(section.content).reviews.length > 0;
     default:
       return false;
   }
