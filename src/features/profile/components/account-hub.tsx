@@ -17,6 +17,7 @@ import {
   Palette,
   RotateCcw,
   ShieldCheck,
+  Star,
   Ticket,
   UserRound,
 } from '@/components/ui/icons';
@@ -24,6 +25,7 @@ import { YStack } from 'tamagui';
 import { AppButton } from '@/components/ui';
 import { ASSISTANT_ROUTE } from '@/features/assistant/components/assistant-launcher';
 import { useAssistantAvailability } from '@/features/assistant/hooks/use-assistant-availability';
+import { CUSTOMER_SATISFACTION_ROUTE } from '@/features/customer-satisfaction/hooks/use-customer-satisfaction-navigation';
 // Temporarily disabled with the appearance card below.
 // import { Paragraph, XStack } from 'tamagui';
 // (Palette, Blog satırı için yukarıda zaten import ediliyor.)
@@ -162,6 +164,12 @@ export function AccountHub({ onLogout }: AccountHubProps) {
       icon: <Mail color="$purple10" size={MENU_ICON_SIZE} />,
       label: 'Geri Bildirim',
       onPress: () => router.push('/feedback'),
+    },
+    {
+      // Instagram paylaşımları ve fotoğraflı müşteri yorumları (web `/musteri-memnuniyeti`).
+      icon: <Star color="$purple10" size={MENU_ICON_SIZE} />,
+      label: 'Müşteri Memnuniyeti',
+      onPress: () => router.push(CUSTOMER_SATISFACTION_ROUTE),
     },
     {
       // Web blog bağlantısı ana sayfa altbilgisinde; uygulamada keşif girişi burada.

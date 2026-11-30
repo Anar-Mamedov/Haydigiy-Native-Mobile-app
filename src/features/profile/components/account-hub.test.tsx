@@ -108,6 +108,13 @@ describe('AccountHub', () => {
     expect(mockPush).toHaveBeenCalledWith('/feedback');
   });
 
+  it('opens the customer satisfaction screen from the help card', () => {
+    renderWithTamagui(<AccountHub onLogout={jest.fn()} />);
+
+    fireEvent.press(screen.getByLabelText('Müşteri Memnuniyeti'));
+    expect(mockPush).toHaveBeenCalledWith('/musteri-memnuniyeti');
+  });
+
   it('navigates to the blog when Blog is pressed', () => {
     renderWithTamagui(<AccountHub onLogout={jest.fn()} />);
 
