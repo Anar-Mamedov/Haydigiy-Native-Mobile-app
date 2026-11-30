@@ -77,12 +77,24 @@ export interface ProductShowcaseContent {
   products?: ProductShowcaseProductItem[];
 }
 
+/**
+ * Müşteri Memnuniyeti şeritleri (`instagram_showcase`, `review_showcase`): içerik ham kalır, eşlemeyi
+ * `features/customer-satisfaction` mapper'ı yapar (gönderi/yorum dizileri ve panel ayarları).
+ */
+export type CustomerSatisfactionShowcaseContent = Record<string, unknown>;
+
 export interface Section {
   id: number;
   page_design_id: number;
   order: number;
-  type: 'banner' | 'story' | 'heading' | 'text' | 'slider' | 'product_showcase';
-  content: BannerContent | StoryContent | HeadingContent | TextContent | ProductShowcaseContent;
+  type: 'banner' | 'story' | 'heading' | 'text' | 'slider' | 'product_showcase' | 'instagram_showcase' | 'review_showcase';
+  content:
+    | BannerContent
+    | StoryContent
+    | HeadingContent
+    | TextContent
+    | ProductShowcaseContent
+    | CustomerSatisfactionShowcaseContent;
   margins: Record<string, unknown>[] | null;
   status: boolean;
   width_ratio: number | null;
