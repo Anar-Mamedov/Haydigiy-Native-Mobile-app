@@ -54,6 +54,7 @@ export interface InsiderUserSdk {
   setLocale(value: string): this;
   setEmailOptin(value: boolean): this;
   setSMSOptin(value: boolean): this;
+  setWhatsappOptin(value: boolean): this;
   login(identifiers: InsiderIdentifierSdk): this;
   logout(): this;
   setCustomAttributeWithString(key: string, value: string): this;
