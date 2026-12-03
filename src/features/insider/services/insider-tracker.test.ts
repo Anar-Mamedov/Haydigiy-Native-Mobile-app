@@ -72,6 +72,7 @@ function createUserMock(): jest.Mocked<InsiderUserSdk> {
     setLocale: jest.fn(),
     setEmailOptin: jest.fn(),
     setSMSOptin: jest.fn(),
+    setWhatsappOptin: jest.fn(),
     login: jest.fn(),
     logout: jest.fn(),
     setCustomAttributeWithString: jest.fn(),
@@ -676,6 +677,20 @@ describe('insider tracker', () => {
     tracker.clearUser();
     expect(insiderUser.logout).toHaveBeenCalledTimes(1);
   });
+
+  it.each([true, false])(
+    'writes the WhatsApp choice (%s) as an attribute without touching identifiers',
+    (optin) => {
+      const { tracker, insiderUser } = createSdkHarness();
+
+      tracker.setWhatsappOptin(optin);
+
+      expect(insiderUser.setWhatsappOptin).toHaveBeenCalledWith(optin);
+      expect(insiderUser.login).not.toHaveBeenCalled();
+      expect(insiderUser.setEmail).not.toHaveBeenCalled();
+      expect(insiderUser.setPhoneNumber).not.toHaveBeenCalled();
+    },
+  );
 
   /**
    * Smart Recommender: sepete ekleme ve satın alma istatistikleri, aynı oturumda

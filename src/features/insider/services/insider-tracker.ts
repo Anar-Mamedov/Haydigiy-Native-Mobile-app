@@ -123,6 +123,11 @@ export interface InsiderTracker {
    */
   markIdentityChangeIfNeeded(previous: User | null, next: User): void;
   /**
+   * Duyuru Tercihlerim'de kaydedilen WhatsApp iznini aktif Insider profiline
+   * `whatsapp_optin` olarak yazar. Attribute'tur; identifier'lara dokunmaz.
+   */
+  setWhatsappOptin(optin: boolean): void;
+  /**
    * Dil/locale attribute'unu oturum durumundan bağımsız tanımlar. Smart Recommender
    * ön koşulu olduğu için misafir ziyaretçilerde de tanımlı olmalı.
    */
@@ -481,6 +486,12 @@ export function createInsiderTracker(
       } catch (error) {
         dependencies.onError('[Insider] kimlik değişikliği işaretlenemedi.', error);
       }
+    },
+
+    setWhatsappOptin(optin) {
+      run('WhatsApp izni güncelleme', (activeSdk) => {
+        activeSdk.getCurrentUser()?.setWhatsappOptin(optin);
+      });
     },
 
     clearUser() {
