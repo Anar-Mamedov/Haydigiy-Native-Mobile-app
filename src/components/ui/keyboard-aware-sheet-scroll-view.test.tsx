@@ -31,4 +31,25 @@ describe('KeyboardAwareSheetScrollView', () => {
     expect(scroll.props.overScrollMode).toBe('never');
     expect(scroll.props.keyboardShouldPersistTaps).toBe('handled');
   });
+
+  it('tracks its viewport and content for focused-field scrolling without hiding caller handlers', () => {
+    const onLayout = jest.fn();
+    const onScroll = jest.fn();
+    render(
+      <KeyboardAwareSheetScrollView onLayout={onLayout} onScroll={onScroll} testID="sheet-scroll">
+        <Text>Form</Text>
+      </KeyboardAwareSheetScrollView>,
+    );
+
+    const scroll = screen.getByTestId('sheet-scroll');
+    expect(scroll.props.innerViewRef).toEqual({ current: null });
+
+    const layoutEvent = { nativeEvent: { layout: { height: 320, width: 400, x: 0, y: 0 } } };
+    const scrollEvent = { nativeEvent: { contentOffset: { x: 0, y: 40 } } };
+    scroll.props.onLayout(layoutEvent);
+    scroll.props.onScroll(scrollEvent);
+
+    expect(onLayout).toHaveBeenCalledWith(layoutEvent);
+    expect(onScroll).toHaveBeenCalledWith(scrollEvent);
+  });
 });
