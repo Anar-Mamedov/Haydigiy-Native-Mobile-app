@@ -1,14 +1,17 @@
-import { PropsWithChildren } from 'react';
+import { PropsWithChildren, Ref } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   KeyboardAwareScrollView,
   type KeyboardAwareScrollViewProps,
+  type KeyboardAwareScrollViewRef,
 } from 'react-native-keyboard-controller';
 
 type KeyboardAwareFormScrollViewProps = PropsWithChildren<
   Omit<KeyboardAwareScrollViewProps, 'children' | 'contentContainerStyle'> & {
     contentContainerStyle?: StyleProp<ViewStyle>;
+    /** React 19 ref prop: kaydırma yöntemleri (`scrollToEnd` vb.) için. */
+    ref?: Ref<KeyboardAwareScrollViewRef>;
   }
 >;
 
