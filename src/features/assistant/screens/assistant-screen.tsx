@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
-import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useState } from 'react';
+import { KeyboardStickyView } from 'react-native-keyboard-controller';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Spinner, useTheme, YStack } from 'tamagui';
 import { EmptyState } from '@/components/ui/empty-state';
 import { DEFAULT_ASSISTANT_FALLBACK } from '../api/assistant-config.mapper';
@@ -18,6 +19,11 @@ import { DEFAULT_ASSISTANT_TEXTS } from '../utils/assistant-texts';
  * Haydi Asistan sohbet ekranı (webdeki mobil tam ekran panelin karşılığı). Geri: sohbet korunur;
  * X: sohbet ve oturum kapanır. Bağlantılar hedef ekranı sohbetin üstüne açar; geri tuşu buraya döner.
  * Durumlar: yükleniyor · `/config` alınamadı (yeniden dene) · asistan kapalı (Canlı Destek yedeği) · sohbet.
+ *
+ * Klavye düzeni: alt şerit (konum yolu + yazı kutusu) `KeyboardStickyView` ile klavyeye yapışır; liste
+ * küçülmez, klavye payını kendisi alır ve listedeki odaklı alanı (memnuniyet yorumu, geri bildirim formu)
+ * şeridin üstünde tutar. Liste ile şeridin aynı anda telafi etmesi (eski `KeyboardAvoidingView` + liste)
+ * klavye açıkken altta boşluk bırakıyordu.
  */
 export function AssistantScreen() {
   const router = useRouter();
@@ -25,6 +31,8 @@ export function AssistantScreen() {
   const { available, config, isLoading, isError, refetch } = useAssistantAvailability();
   const conversation = useAssistantConversation(available);
   const inputMode = useAssistantStore((state) => state.input.mode);
+  const insets = useSafeAreaInsets();
+  const [bottomBarHeight, setBottomBarHeight] = useState(0);
   const texts = config?.texts ?? DEFAULT_ASSISTANT_TEXTS;
   const fallback = config?.fallback ?? DEFAULT_ASSISTANT_FALLBACK;
 
@@ -66,11 +74,18 @@ export function AssistantScreen() {
       );
     }
     return (
-      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
-        <AssistantMessageList texts={texts} />
-        <AssistantBreadcrumb texts={texts} />
-        {inputMode === 'text' ? <AssistantComposer texts={texts} /> : null}
-      </KeyboardAvoidingView>
+      <YStack flex={1}>
+        <AssistantMessageList bottomBarHeight={bottomBarHeight} texts={texts} />
+        {/* Ekran alt güvenli alanı zaten boşluk olarak veriyor; klavye açıkken o kadar az kaydırılır. */}
+        <KeyboardStickyView
+          offset={{ closed: 0, opened: insets.bottom }}
+          onLayout={(event) => setBottomBarHeight(event.nativeEvent.layout.height)}
+          testID="assistant-bottom-bar"
+        >
+          <AssistantBreadcrumb texts={texts} />
+          {inputMode === 'text' ? <AssistantComposer texts={texts} /> : null}
+        </KeyboardStickyView>
+      </YStack>
     );
   };
 

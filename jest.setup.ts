@@ -97,6 +97,7 @@ jest.mock('react-native-keyboard-controller', () => {
       setInputMode: jest.fn(),
     },
     KeyboardProvider: ({ children }: any) => children,
+    KeyboardStickyView: ({ children, ...props }: any) => React.createElement(View, props, children),
     KeyboardToolbar: ({ children, ...props }: any) =>
       React.createElement(View, props, children),
     useKeyboardAnimation: () => ({
@@ -117,6 +118,7 @@ jest.mock('react-native-keyboard-controller', () => {
       height: { value: 0 },
       progress: { value: 0 },
     }),
+    useReanimatedFocusedInput: () => ({ input: { value: null }, update: jest.fn() }),
   };
 });
 

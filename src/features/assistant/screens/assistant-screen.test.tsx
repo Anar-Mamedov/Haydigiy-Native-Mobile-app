@@ -55,6 +55,24 @@ describe('AssistantScreen', () => {
     expect(screen.getByLabelText('Mesajınızı yazın…')).toBeTruthy();
   });
 
+  // Regresyon (HMA-82, simülatörde görüldü): eski `KeyboardAvoidingView` başlığın altında olduğu için klavye
+  // payını eksik hesaplıyor, konum yolu/yazı kutusu ve listedeki yorum alanı klavyenin arkasında kalıyordu.
+  it('alt şerit klavyeye yapışır; liste odaklı alanı şeridin üstünde tutar, payı alt güvenli alan kadar eksik verir', async () => {
+    (getAssistantConfigDto as jest.Mock).mockResolvedValue(enabledConfig);
+    renderWithTamagui(<AssistantScreen />);
+
+    const list = await screen.findByTestId('assistant-message-list');
+    const bar = screen.getByTestId('assistant-bottom-bar');
+    // Mocked safe-area bottom inset is 20.
+    expect(bar.props.offset).toEqual({ closed: 0, opened: 20 });
+    expect(list.props.extraKeyboardSpace).toBe(-20);
+    expect(list.props.keyboardShouldPersistTaps).toBe('handled');
+
+    act(() => bar.props.onLayout({ nativeEvent: { layout: { height: 52, width: 390, x: 0, y: 700 } } }));
+    expect(screen.getByTestId('assistant-message-list').props.bottomOffset).toBe(68);
+    expect(screen.queryByTestId('assistant-keyboard-avoiding')).toBeNull();
+  });
+
   it('/config kapalıysa sohbet çizilmez, yedek Canlı Destek gösterilir (kural 13)', async () => {
     (getAssistantConfigDto as jest.Mock).mockResolvedValue(disabledConfig);
     renderWithTamagui(<AssistantScreen />, 'dark');
