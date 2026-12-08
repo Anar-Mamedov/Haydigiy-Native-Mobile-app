@@ -95,6 +95,10 @@ jest.mock('react-native-keyboard-controller', () => {
       setDefaultMode: jest.fn(),
       setFocusTo: jest.fn(),
       setInputMode: jest.fn(),
+      state: jest.fn(() => ({ height: 0 })),
+    },
+    KeyboardEvents: {
+      addListener: jest.fn(() => ({ remove: jest.fn() })),
     },
     KeyboardProvider: ({ children }: any) => children,
     KeyboardStickyView: ({ children, ...props }: any) => React.createElement(View, props, children),
