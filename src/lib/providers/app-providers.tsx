@@ -16,14 +16,19 @@ export function AppProviders({ children }: PropsWithChildren) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <TamaguiProvider config={config} defaultTheme={resolvedTheme}>
-        <KeyboardProvider>
+      {/*
+        TamaguiProvider mounts the portal host that renders modal sheets. Providers above it
+        stay reachable from portal content; providers below it do not, so KeyboardProvider must
+        wrap TamaguiProvider for keyboard-aware sheets to read the keyboard context.
+      */}
+      <KeyboardProvider>
+        <TamaguiProvider config={config} defaultTheme={resolvedTheme}>
           <Theme name={resolvedTheme}>
             <StatusBar style={resolvedTheme === 'dark' ? 'light' : 'dark'} />
             {children}
           </Theme>
-        </KeyboardProvider>
-      </TamaguiProvider>
+        </TamaguiProvider>
+      </KeyboardProvider>
     </QueryClientProvider>
   );
 }
