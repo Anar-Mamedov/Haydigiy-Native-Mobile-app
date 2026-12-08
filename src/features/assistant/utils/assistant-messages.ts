@@ -12,6 +12,7 @@ import type {
   AssistantConfig,
   AssistantHistoryMessage,
   AssistantMessage,
+  AssistantResolutionOffer,
   AssistantTurnInput,
   AssistantTurnState,
 } from '@/types/assistant.types';
@@ -47,11 +48,16 @@ export const parseTurnState = (
   };
 };
 
-export const assistantMessage = (blocks: AssistantBlock[], restored = false): AssistantMessage => ({
+export const assistantMessage = (
+  blocks: AssistantBlock[],
+  restored = false,
+  resolution?: AssistantResolutionOffer,
+): AssistantMessage => ({
   key: newMessageKey(),
   role: 'assistant',
   blocks,
   restored,
+  ...(resolution ? { resolution } : {}),
 });
 
 export const textMessage = (text: string): AssistantMessage =>
