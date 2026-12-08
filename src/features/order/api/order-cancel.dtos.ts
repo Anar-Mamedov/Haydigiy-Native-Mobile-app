@@ -37,6 +37,8 @@ export interface CancellationReasonsResponseDto {
 
 export interface CancelSubmitResponseDto {
   message?: string;
+  /** Asistan'dan gelinen iptalde `{ id, kind: 'rating' }` (bkz. `parseOperationRatingId`). */
+  assistant_resolution?: unknown;
 }
 
 /** 409 (acknowledgement required) / 422 (blocked) error payloads carry a preview. */

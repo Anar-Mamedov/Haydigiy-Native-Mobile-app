@@ -7,6 +7,8 @@ import {
   submitOrderCancelDto,
 } from '@/services/order.service';
 import { CancelItem, CancelPreview } from '@/types/order.types';
+import { getOperationResolutionId } from '@/features/assistant/store/use-assistant-resolution-store';
+import { parseOperationRatingId } from '@/features/assistant/utils/assistant-resolution';
 
 /** Previews the financial impact of cancelling the given items. */
 export function usePreviewOrderCancelMutation() {
@@ -21,7 +23,8 @@ export function usePreviewOrderCancelMutation() {
 /**
  * Submits a cancellation and refreshes the order detail + lists. A failed cancel that moved the
  * order under review (`order_under_review`) changed its status on the server too, so the cached
- * detail and lists are refreshed in that case as well.
+ * detail and lists are refreshed in that case as well. Asistan'dan gelinen iptalde ölçüm kimliği
+ * başlıkla gider; cevaptaki `assistant_resolution` memnuniyet kartının kimliğine çevrilir.
  */
 export function useSubmitOrderCancelMutation() {
   const queryClient = useQueryClient();
@@ -32,12 +35,19 @@ export function useSubmitOrderCancelMutation() {
   };
 
   return useMutation<
-    { message?: string },
+    { message?: string; assistantRatingId: string | null },
     unknown,
     { id: string; items: CancelItem[]; acknowledged?: boolean }
   >({
-    mutationFn: ({ id, items, acknowledged }) =>
-      submitOrderCancelDto(id, items.map(toCancelItemPayload), acknowledged),
+    mutationFn: async ({ id, items, acknowledged }) => {
+      const dto = await submitOrderCancelDto(
+        id,
+        items.map(toCancelItemPayload),
+        acknowledged,
+        getOperationResolutionId('iptal', id),
+      );
+      return { message: dto?.message, assistantRatingId: parseOperationRatingId(dto) };
+    },
     onSuccess: (_data, variables) => refreshOrder(variables.id),
     onError: (error, variables) => {
       if (isOrderUnderReviewError(error)) refreshOrder(variables.id);

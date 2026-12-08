@@ -9,12 +9,20 @@ import {
 } from '@/services/return.service';
 import { addPaymentMethodDto } from '@/services/payment.service';
 import { addAddressDto, NewAddressInput } from '@/services/address.service';
+import { getOperationResolutionId } from '@/features/assistant/store/use-assistant-resolution-store';
 
-/** Submits a return request and refreshes the affected order detail + lists. */
+/**
+ * Submits a return request and refreshes the affected order detail + lists. Asistan'dan gelinen iadede
+ * ölçüm kimliği (`X-Assistant-Resolution`) gönderime eklenir.
+ */
 export function useSubmitReturnRequestMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (payload: SubmitReturnRequestPayload) => submitReturnRequestDto(payload),
+    mutationFn: (payload: SubmitReturnRequestPayload) =>
+      submitReturnRequestDto({
+        ...payload,
+        assistantResolutionId: getOperationResolutionId('iade', payload.orderId),
+      }),
     onSuccess: (_data, payload) => {
       queryClient.invalidateQueries({ queryKey: orderKeys.detail(String(payload.orderId)) });
       queryClient.invalidateQueries({ queryKey: orderKeys.lists() });

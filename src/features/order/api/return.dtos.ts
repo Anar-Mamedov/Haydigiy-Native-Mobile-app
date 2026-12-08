@@ -19,4 +19,6 @@ export interface ReturnSubmitResponseDto {
   code?: string;
   expires_at?: string;
   message?: string;
+  /** Asistan'dan gelinen iadede `{ id, kind: 'rating' }` (bkz. `parseOperationRatingId`). */
+  assistant_resolution?: unknown;
 }
