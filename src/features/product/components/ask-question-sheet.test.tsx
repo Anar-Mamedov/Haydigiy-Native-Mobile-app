@@ -45,4 +45,16 @@ describe('AskQuestionSheet', () => {
     expect(scroller.props.overScrollMode).toBe('never');
     expect(screen.getByPlaceholderText('Sorunuzu yazın...')).toBeTruthy();
   });
+
+  it('fits its content within the shared max height and covers the strip below it', () => {
+    renderWithTamagui(<AskQuestionSheet onClose={jest.fn()} open productId={1} slug="test-urun" />);
+
+    expect(screen.getByTestId('ask-question-sheet').props.snapPointsMode).toBe('fit');
+
+    const frame = screen.getByTestId('ask-question-sheet-frame');
+    expect(typeof frame.props.maxHeight).toBe('number');
+    expect(frame.props.adjustPaddingForOffscreenContent).toBe(true);
+    expect(frame.props.overflow).toBe('visible');
+    expect(screen.getByTestId('ask-question-sheet-bottom-cover')).toBeTruthy();
+  });
 });

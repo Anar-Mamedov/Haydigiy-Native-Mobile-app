@@ -5,7 +5,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { X } from '@/components/ui/icons';
 import { ScrollView, Sheet, Spinner, TextArea, XStack, YStack } from 'tamagui';
 import { Paragraph } from '@/components/ui/app-paragraph';
-import { AppButton, AppCheckbox, AppSheetOverlay, KeyboardAwareSheetScrollView } from '@/components/ui';
+import {
+  AppButton,
+  AppCheckbox,
+  AppSheetOverlay,
+  KeyboardAwareSheetScrollView,
+  SheetBottomCover,
+  useFitSheetMaxHeight,
+} from '@/components/ui';
 import { useAuthStatus } from '@/features/auth/hooks/use-auth-status';
 import { useAskProductQuestionMutation } from '../api/product-questions.queries';
 import { infoPageRoute } from '@/features/info-pages/routes';
@@ -41,6 +48,7 @@ export function AskQuestionSheet({ open, onClose, slug, productId }: AskQuestion
   const router = useRouter();
   const { isAuthenticated } = useAuthStatus();
   const askQuestion = useAskProductQuestionMutation(slug);
+  const maxHeight = useFitSheetMaxHeight();
 
   const [question, setQuestion] = useState('');
   const [showNameConsent, setShowNameConsent] = useState(false);
@@ -108,7 +116,16 @@ export function AskQuestionSheet({ open, onClose, slug, productId }: AskQuestion
       snapPointsMode="fit"
     >
       <AppSheetOverlay />
-      <Sheet.Frame backgroundColor="$background" borderTopLeftRadius="$6" borderTopRightRadius="$6" maxHeight="92%">
+      <Sheet.Frame
+        adjustPaddingForOffscreenContent
+        backgroundColor="$background"
+        borderTopLeftRadius="$6"
+        borderTopRightRadius="$6"
+        maxHeight={maxHeight}
+        overflow="visible"
+        testID="ask-question-sheet-frame"
+      >
+        <SheetBottomCover testID="ask-question-sheet-bottom-cover" />
         <XStack
           alignItems="center"
           borderBottomColor="$borderColor"
