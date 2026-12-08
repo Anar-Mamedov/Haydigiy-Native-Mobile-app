@@ -1,5 +1,6 @@
 import { isAxiosError } from 'axios';
 import { apiClient } from '@/lib/axios';
+import { assistantResolutionHeaders } from '@/services/assistant-resolution-header';
 import { appEnv } from '@/lib/env';
 import { OrdersResponseDto, ReturnRequestsResponseDto } from '@/features/order/api/order.dtos';
 import { OrderDetailResponseDto } from '@/features/order/api/order-detail.dtos';
@@ -114,15 +115,21 @@ export async function previewOrderCancelDto(
   return response.data;
 }
 
-/** Submit a cancellation (`POST /order/cancel/{id}`). */
+/**
+ * Submit a cancellation (`POST /order/cancel/{id}`). Asistan'ın yönlendirdiği iptalde ölçüm kimliği
+ * `X-Assistant-Resolution` başlığıyla gider; kimlik yoksa istek değişmez.
+ */
 export async function submitOrderCancelDto(
   id: number | string,
   items: CancelItemPayloadDto[],
   acknowledged?: boolean,
+  assistantResolutionId?: string | null,
 ): Promise<CancelSubmitResponseDto> {
   const body: { items: CancelItemPayloadDto[]; acknowledged?: boolean } = { items };
   if (acknowledged) body.acknowledged = true;
-  const response = await apiClient.post<CancelSubmitResponseDto>(`/order/cancel/${id}`, body);
+  const response = await apiClient.post<CancelSubmitResponseDto>(`/order/cancel/${id}`, body, {
+    headers: assistantResolutionHeaders(assistantResolutionId),
+  });
   return response.data;
 }
 

@@ -61,3 +61,19 @@ describe('submitReturnRequestDto — refund details', () => {
     expect(entries.iban_name).toBe('Test Kullanıcı');
   });
 });
+
+describe('submitReturnRequestDto — Haydi Asistan ölçümü', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('Asistan kimliği varsa X-Assistant-Resolution başlığıyla gönderir', async () => {
+    await submitReturnRequestDto({ ...BASE_PAYLOAD, assistantResolutionId: '550e8400-e29b-41d4-a716-446655440000' });
+    expect(post.mock.calls.at(-1)?.[2]?.headers).toEqual(
+      expect.objectContaining({ 'X-Assistant-Resolution': '550e8400-e29b-41d4-a716-446655440000' }),
+    );
+  });
+
+  it('standart iadede başlık eklenmez', async () => {
+    await submitReturnRequestDto(BASE_PAYLOAD);
+    expect(post.mock.calls.at(-1)?.[2]?.headers).not.toHaveProperty('X-Assistant-Resolution');
+  });
+});

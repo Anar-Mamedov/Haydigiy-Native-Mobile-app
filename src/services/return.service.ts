@@ -1,5 +1,6 @@
 import { isAxiosError } from 'axios';
 import { apiClient } from '@/lib/axios';
+import { assistantResolutionHeaders } from '@/services/assistant-resolution-header';
 import { appEnv } from '@/lib/env';
 import {
   ReturnReasonDto,
@@ -20,6 +21,8 @@ export interface SubmitReturnRequestPayload {
   iban?: string;
   ibanName?: string;
   items: ReturnSubmitItem[];
+  /** Asistan'ın yönlendirdiği iadede ölçüm kimliği (`X-Assistant-Resolution`); standart iadede yok. */
+  assistantResolutionId?: string | null;
 }
 
 /** Return reasons (`GET /return-requests/reasons`). */
@@ -62,7 +65,13 @@ export async function submitReturnRequestDto(
   const response = await apiClient.post<ReturnSubmitResponseDto>(
     '/return-requests',
     buildReturnFormData(payload),
-    { headers: { 'Content-Type': 'multipart/form-data' }, timeout: UPLOAD_TIMEOUT },
+    {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+        ...assistantResolutionHeaders(payload.assistantResolutionId),
+      },
+      timeout: UPLOAD_TIMEOUT,
+    },
   );
   return response.data ?? {};
 }
