@@ -55,7 +55,8 @@ describe('CustomerFeedbackSheet (kanonik form sheet)', () => {
     renderWithTamagui(<CustomerFeedbackSheet onOpenChange={jest.fn()} open />);
     const frame = screen.getByTestId('customer-feedback-sheet-frame');
 
-    expect(frame.props.maxHeight).toBe('92%');
+    // Fit mode ignores a percent max height; the shared hook gives an absolute one.
+    expect(typeof frame.props.maxHeight).toBe('number');
     expect(frame.props.adjustPaddingForOffscreenContent).toBe(true);
     expect(frame.props.overflow).toBe('visible');
     expect(StyleSheet.flatten(screen.getByTestId('customer-feedback-sheet-bottom-cover').props.style)?.height).toBe(84);

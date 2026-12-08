@@ -4,6 +4,7 @@ import { Paragraph } from '@/components/ui/app-paragraph';
 import { AppSheetOverlay } from '@/components/ui/app-sheet-overlay';
 import { KeyboardAwareSheetScrollView } from '@/components/ui/keyboard-aware-sheet-scroll-view';
 import { SheetBottomCover } from '@/components/ui/sheet-bottom-cover';
+import { useFitSheetMaxHeight } from '@/components/ui/use-fit-sheet-max-height';
 import { X } from '@/components/ui/icons';
 import { CUSTOMER_FEEDBACK_TEXTS as T } from '../constants/customer-feedback-texts';
 import { CustomerFeedbackForm } from './customer-feedback-form';
@@ -23,6 +24,7 @@ type CustomerFeedbackSheetProps = {
  */
 export function CustomerFeedbackSheet({ open, onOpenChange, productId, initialCategoryKey }: CustomerFeedbackSheetProps) {
   const close = () => onOpenChange(false);
+  const maxHeight = useFitSheetMaxHeight();
 
   return (
     <Sheet
@@ -41,7 +43,7 @@ export function CustomerFeedbackSheet({ open, onOpenChange, productId, initialCa
         borderBottomRightRadius={0}
         borderTopLeftRadius="$6"
         borderTopRightRadius="$6"
-        maxHeight="92%"
+        maxHeight={maxHeight}
         overflow="visible"
         testID="customer-feedback-sheet-frame"
       >
