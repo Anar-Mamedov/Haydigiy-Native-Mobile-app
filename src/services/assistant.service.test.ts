@@ -1,5 +1,5 @@
 import { assistantHttpClient } from '@/lib/assistant-http';
-import { postAssistantEvents } from './assistant.service';
+import { postAssistantEvents, postAssistantResolutionDto, sendAssistantTurnDto } from './assistant.service';
 
 jest.mock('@/lib/assistant-http', () => ({
   ASSISTANT_TURN_TIMEOUT_MS: 15_000,
@@ -29,5 +29,30 @@ describe('postAssistantEvents', () => {
     mockedRequest.mockRejectedValueOnce(Object.assign(new Error('Unauthorized'), { response: { status: 401 } }));
 
     await expect(postAssistantEvents('ast_test', events)).resolves.toBeUndefined();
+  });
+});
+
+describe('çözüm ölçümü uçları', () => {
+  it('turn isteği X-Assistant-Resolution-Version: 1 başlığını taşır', async () => {
+    mockedRequest.mockResolvedValueOnce({ status: 200, data: { blocks: [] } });
+
+    await sendAssistantTurnDto('ast_test', 'c1', { type: 'select', id: 'menu.help', payload: 'p' });
+
+    expect(mockedRequest).toHaveBeenCalledWith(
+      expect.objectContaining({
+        url: '/assistant/turn',
+        headers: expect.objectContaining({ 'X-Assistant-Resolution-Version': '1', 'X-Assistant-Token': 'ast_test' }),
+      }),
+    );
+  });
+
+  it('seçim /assistant/resolution ucuna Asistan token ile gider; 204 null döner', async () => {
+    mockedRequest.mockResolvedValueOnce({ status: 204, data: '' });
+
+    await expect(postAssistantResolutionDto('ast_test', { id: 'x', action: 'yes' })).resolves.toBeNull();
+
+    expect(mockedRequest).toHaveBeenCalledWith(
+      expect.objectContaining({ method: 'POST', url: '/assistant/resolution', data: { id: 'x', action: 'yes' } }),
+    );
   });
 });

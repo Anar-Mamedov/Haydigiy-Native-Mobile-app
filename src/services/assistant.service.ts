@@ -16,6 +16,9 @@ import type { AssistantEvent, AssistantTurnInput } from '@/types/assistant.types
  */
 export const ASSISTANT_PLATFORM: string = 'webview';
 
+/** Çözüm ölçümünü destekleyen istemci (sunucu ancak bu başlıkla `resolution` alanı gönderir). */
+const ASSISTANT_RESOLUTION_VERSION = '1';
+
 export type AssistantErrorKind = 'http' | 'network' | 'timeout' | 'malformed';
 
 export class AssistantApiError extends Error {
@@ -74,6 +77,8 @@ interface AssistantRequest {
   siteToken?: string | null;
   body?: unknown;
   timeout?: number;
+  /** Uca özel ek başlıklar (ör. turn'de çözüm ölçümü sürümü). */
+  extraHeaders?: Record<string, string>;
 }
 
 const request = async ({
@@ -83,8 +88,10 @@ const request = async ({
   siteToken,
   body,
   timeout,
+  extraHeaders,
 }: AssistantRequest): Promise<RawBody | null> => {
   const headers: Record<string, string> = {
+    ...extraHeaders,
     'X-Assistant-Platform': ASSISTANT_PLATFORM,
     'X-Assistant-Client': clientHeader(),
   };
@@ -115,10 +122,15 @@ export const sendAssistantTurnDto = (token: string, clientMsgId: string, input: 
     token,
     body: { client_msg_id: clientMsgId, input },
     timeout: ASSISTANT_TURN_TIMEOUT_MS,
+    extraHeaders: { 'X-Assistant-Resolution-Version': ASSISTANT_RESOLUTION_VERSION },
   });
 
 export const getAssistantHistoryDto = (token: string) =>
   request({ method: 'GET', url: '/assistant/history?limit=30', token });
+
+/** Sohbet içi çözüm ölçümü: `shown`, `yes`, `no`, `rating_shown`, `rating` (başarı 204). */
+export const postAssistantResolutionDto = (token: string, body: Record<string, unknown>) =>
+  request({ method: 'POST', url: '/assistant/resolution', token, body });
 
 /**
  * Ölçüm: hata yutulur, akışı ASLA bekletmez (README §4.6). Olay ölçümdür; 401 dahil hiçbir hata
