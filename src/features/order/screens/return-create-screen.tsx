@@ -283,6 +283,7 @@ export function ReturnCreateScreen() {
       />
 
       <ReturnResultSheets
+        assistantRatingId={ctrl.assistantRatingId}
         canRetry={ctrl.canSubmit}
         errorMessage={ctrl.errorMessage}
         isRecreating={ctrl.isRecreating}
