@@ -25,6 +25,7 @@ import {
   type ReturnConfirmSummary,
 } from '../utils/return-confirm-summary';
 import { buildReturnSuccessMessage } from '../utils/return-messages';
+import { operationRatingIdFromError, parseOperationRatingId } from '@/features/assistant/utils/assistant-resolution';
 import { getReturnErrorMessage, SubmitReturnRequestPayload } from '@/services/return.service';
 import { ReturnMethod, ReturnPhoto, ReturnSubmitItem } from '@/types/order.types';
 
@@ -83,6 +84,8 @@ export function useReturnCreateController(orderId: string, options: Options) {
   const [itemPhotos, setItemPhotos] = useState<Record<string, ReturnPhoto>>({});
   const [note, setNote] = useState('');
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  /** Asistan'dan gelinen iadenin sonucu: memnuniyet kartı (yalnız API `assistant_resolution` döndürdüyse). */
+  const [assistantRatingId, setAssistantRatingId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const [focusToken, setFocusToken] = useState(0);
@@ -297,6 +300,7 @@ export function useReturnCreateController(orderId: string, options: Options) {
 
   const handleSubmit = useCallback(async () => {
     if (!order || !allSelectedHaveReasons) return;
+    setAssistantRatingId(null);
     if (missingPhotoIds.length > 0) {
       setErrorMessage('Fotoğraf istenen ürünler için görsel yüklemelisiniz.');
       return;
@@ -316,6 +320,7 @@ export function useReturnCreateController(orderId: string, options: Options) {
 
     try {
       const result = await submitMutation.mutateAsync(payload);
+      setAssistantRatingId(parseOperationRatingId(result));
       setSuccessMessage(
         buildReturnSuccessMessage({
           cargoCompanyName: order.cargoCompanyName,
@@ -326,6 +331,7 @@ export function useReturnCreateController(orderId: string, options: Options) {
         }),
       );
     } catch (error) {
+      setAssistantRatingId(operationRatingIdFromError(error));
       let rollbackNote = '';
       if (returnMethod === 'hepsijet' && hepsijetPickupCreated) {
         const cancelResult = await scheduled.cancelPickup();
@@ -405,6 +411,7 @@ export function useReturnCreateController(orderId: string, options: Options) {
     // Talep artık PTT ile kayıtlı; başarı sheet'i Hepsijet bilgisini göstermemeli.
     setReturnMethod('ptt');
     setErrorMessage(null);
+    setAssistantRatingId(null);
     setSuccessMessage(message);
   }, []);
   const pttFallback = useRecreatePttReturn({
@@ -416,6 +423,7 @@ export function useReturnCreateController(orderId: string, options: Options) {
 
   const closeSuccess = useCallback(() => {
     setSuccessMessage(null);
+    setAssistantRatingId(null);
     router.replace('/orders');
   }, [router]);
 
@@ -458,7 +466,11 @@ export function useReturnCreateController(orderId: string, options: Options) {
     isRecreating: pttFallback.isRecreating,
     successMessage,
     errorMessage,
-    clearError: () => setErrorMessage(null),
+    assistantRatingId,
+    clearError: () => {
+      setErrorMessage(null);
+      setAssistantRatingId(null);
+    },
     handleSubmit,
     retrySubmit,
     confirmSummary,

@@ -24,11 +24,16 @@ import {
   isOrderUnderReviewError,
 } from '@/services/order.service';
 import { CancelItem, CancelPreview} from '@/types/order.types';
+import { operationRatingIdFromError } from '@/features/assistant/utils/assistant-resolution';
+import type { OrderCancelResult } from '../components/order-cancel-result-sheet';
 
 /** İptal ekranının kartı: tek ürün ya da içindeki ürünler tek tek seçilebilen paket. */
 export type CancelItemGroup = OrderItemGroup;
 /** İptal ekranının seçilebilir satırı (bir adet). */
 export type ExpandedCancelItem = OrderItemSelectionRow;
+
+/** Asistan'dan gelinen iptalin sonucu (memnuniyet kartıyla) ve sayfa kapanınca gidilecek yer. */
+type CancelOperationResult = OrderCancelResult & { afterClose: 'orders' | 'detail' | 'stay' };
 
 type Options = {
   preselectItemId: number | null;
@@ -58,6 +63,7 @@ export function useOrderCancelController(orderId: string, options: Options) {
   const [warningPreview, setWarningPreview] = useState<CancelPreview | null>(null);
   const [pendingItems, setPendingItems] = useState<CancelItem[]>([]);
   const [focusToken, setFocusToken] = useState(0);
+  const [operationResult, setOperationResult] = useState<CancelOperationResult | null>(null);
   const appliedTokenRef = useRef(-1);
 
   /**
@@ -205,12 +211,18 @@ export function useOrderCancelController(orderId: string, options: Options) {
   );
 
   const onSuccess = useCallback(
-    (message?: string) => {
+    (message?: string, assistantRatingId: string | null = null) => {
       setSelectedIds([]);
       setItemReasons({});
       setPendingItems([]);
       setWarningPreview(null);
-      Alert.alert('Başarılı', message || 'Sipariş iptal talebiniz alındı.', [
+      const text = message || 'Sipariş iptal talebiniz alındı.';
+      // Asistan'dan gelinen iptal: sonucun altında memnuniyet kartı (uyarı penceresine kart konamaz).
+      if (assistantRatingId) {
+        setOperationResult({ tone: 'success', message: text, assistantRatingId, afterClose: 'orders' });
+        return;
+      }
+      Alert.alert('Başarılı', text, [
         { text: 'Tamam', onPress: () => router.replace('/orders') },
       ]);
     },
@@ -226,6 +238,16 @@ export function useOrderCancelController(orderId: string, options: Options) {
         return;
       }
       setWarningPreview(null);
+      const assistantRatingId = operationRatingIdFromError(error);
+      if (assistantRatingId) {
+        setOperationResult({
+          tone: 'error',
+          message: getCancelErrorMessage(error),
+          assistantRatingId,
+          afterClose: isOrderUnderReviewError(error) ? 'detail' : 'stay',
+        });
+        return;
+      }
       if (!isOrderUnderReviewError(error)) {
         Alert.alert('Hata', getCancelErrorMessage(error));
         return;
@@ -258,7 +280,7 @@ export function useOrderCancelController(orderId: string, options: Options) {
         return;
       }
       const result = await submitMutation.mutateAsync({ id: orderId, items });
-      onSuccess(result.message);
+      onSuccess(result.message, result.assistantRatingId);
     } catch (error) {
       handleError(error, items);
     }
@@ -283,7 +305,7 @@ export function useOrderCancelController(orderId: string, options: Options) {
         items: pendingItems,
         acknowledged: true,
       });
-      onSuccess(result.message);
+      onSuccess(result.message, result.assistantRatingId);
     } catch (error) {
       handleError(error, pendingItems);
     }
@@ -308,6 +330,7 @@ export function useOrderCancelController(orderId: string, options: Options) {
       onSuccess(
         result.message ||
           'Siparişiniz tamamen iptal edildi, iade tutarı bankanıza bağlı olarak birkaç gün içinde kartınıza yansır.',
+        result.assistantRatingId,
       );
     } catch (error) {
       handleError(error, items);
@@ -329,6 +352,13 @@ export function useOrderCancelController(orderId: string, options: Options) {
     setWarningPreview(null);
     setPendingItems([]);
   }, [submitMutation.isPending]);
+
+  const closeOperationResult = useCallback(() => {
+    const afterClose = operationResult?.afterClose;
+    setOperationResult(null);
+    if (afterClose === 'orders') router.replace('/orders');
+    else if (afterClose === 'detail') router.dismissTo(`/order/${orderId}` as never);
+  }, [operationResult, router, orderId]);
 
   const selectedCount = selectedIds.length;
   const allSelectedHaveReasons =
@@ -358,5 +388,7 @@ export function useOrderCancelController(orderId: string, options: Options) {
     confirmWarning,
     cancelAll,
     closeWarning,
+    operationResult,
+    closeOperationResult,
   };
 }

@@ -340,3 +340,60 @@ describe('useOrderCancelController — iptal kontrole düşünce (order_under_re
     expect(mockReplace).not.toHaveBeenCalled();
   });
 });
+
+describe('useOrderCancelController — Haydi Asistan sonucu', () => {
+  const ID = '550e8400-e29b-41d4-a716-446655440000';
+  const selectFirst = async (result: { current: ReturnType<typeof useOrderCancelController> }) => {
+    const firstId = result.current.expandedItems[0].expandedId;
+    act(() => result.current.toggleSelect(firstId));
+  };
+
+  it('assistant_resolution geldiyse uyarı penceresi yerine kartlı sonuç sayfası açılır; kapanınca siparişlere gider', async () => {
+    mockSubmit.mockResolvedValueOnce({ message: 'Siparişiniz iptal edildi.', assistantRatingId: ID });
+    const { result } = setup();
+    await selectFirst(result);
+
+    await act(async () => {
+      await result.current.cancel();
+    });
+
+    expect(Alert.alert).not.toHaveBeenCalled();
+    expect(result.current.operationResult).toMatchObject({ tone: 'success', message: 'Siparişiniz iptal edildi.', assistantRatingId: ID });
+    act(() => result.current.closeOperationResult());
+    expect(result.current.operationResult).toBeNull();
+    expect(mockReplace).toHaveBeenCalledWith('/orders');
+  });
+
+  it('422 manuel inceleme cevabındaki kimlik de kartlı sonuç açar; kapanınca sipariş detayına döner', async () => {
+    mockSubmit.mockRejectedValueOnce({
+      isAxiosError: true,
+      response: {
+        status: 422,
+        data: { message: 'İptal işlemi tamamlanamadı.', order_under_review: true, assistant_resolution: { id: ID, kind: 'rating' } },
+      },
+    });
+    const { result } = setup();
+    await selectFirst(result);
+
+    await act(async () => {
+      await result.current.cancel();
+    });
+
+    expect(result.current.operationResult).toMatchObject({ tone: 'error', message: 'İptal işlemi tamamlanamadı.', assistantRatingId: ID });
+    act(() => result.current.closeOperationResult());
+    expect(mockDismissTo).toHaveBeenCalledWith('/order/10');
+  });
+
+  it('standart iptal sonucu eskisi gibi uyarı penceresiyle gösterilir', async () => {
+    mockSubmit.mockResolvedValueOnce({ message: 'İptal talebiniz alındı.', assistantRatingId: null });
+    const { result } = setup();
+    await selectFirst(result);
+
+    await act(async () => {
+      await result.current.cancel();
+    });
+
+    expect(result.current.operationResult).toBeNull();
+    expect(Alert.alert).toHaveBeenCalledWith('Başarılı', 'İptal talebiniz alındı.', expect.any(Array));
+  });
+});
