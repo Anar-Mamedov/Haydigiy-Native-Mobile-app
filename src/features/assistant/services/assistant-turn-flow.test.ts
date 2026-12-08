@@ -8,6 +8,10 @@ import {
 import { ASSISTANT_FIXTURE_FLOWS } from '../__fixtures__';
 import { parseAssistantConfig } from '../api/assistant-config.mapper';
 import { useAssistantStore } from '../store/use-assistant-store';
+import {
+  getOperationResolutionId,
+  useAssistantResolutionStore,
+} from '../store/use-assistant-resolution-store';
 import { ensureConversation, syncAuthState } from './assistant-session-flow';
 import { retryAssistantMessage, selectAssistantOption } from './assistant-turn-flow';
 
@@ -147,5 +151,48 @@ describe('Haydi Asistan akışları', () => {
     expect(logoutAssistantSession).toHaveBeenCalled();
     expect(store().session?.authLevel).toBe('guest');
     expect(store().messages).toHaveLength(1);
+  });
+
+  describe('çözüm ölçümü (X-Assistant-Resolution-Version: 1)', () => {
+    const RESOLUTION_ID = '550e8400-e29b-41d4-a716-446655440000';
+    const lastAssistant = () => store().messages.filter((message) => message.role === 'assistant').at(-1);
+
+    beforeEach(() => useAssistantResolutionStore.getState().reset());
+
+    it('question türü tura bağlanır (Evet/Hayır kartı için)', async () => {
+      await ensureConversation();
+      mockedTurn.mockResolvedValueOnce({ ...guestFlow[1].response.body, resolution: { id: RESOLUTION_ID, kind: 'question' } });
+      await selectAssistantOption('menu.help', 'p4', 'Yardım');
+      expect(lastAssistant()).toMatchObject({ resolution: { id: RESOLUTION_ID, kind: 'question' } });
+    });
+
+    it('operation türü sohbette kart açmaz; iade/iptal için kimlik + işlem + sipariş saklanır', async () => {
+      await ensureConversation();
+      mockedTurn.mockResolvedValueOnce({
+        ...guestFlow[1].response.body,
+        resolution: { id: RESOLUTION_ID, kind: 'operation' },
+        blocks: [
+          { type: 'text', id: 't1', text: 'İptal sayfasından iptal edebilirsiniz.' },
+          {
+            type: 'link_button',
+            id: 'l1',
+            label: 'İptal sayfasına git',
+            kind: 'iptal',
+            href: { desktop: '/hesabim/siparis-iptal/123', mobile: '/m/siparis-iptal/123' },
+          },
+        ],
+      });
+      await selectAssistantOption('canc.123', 'p1', 'Siparişi iptal et');
+      expect(lastAssistant()).not.toHaveProperty('resolution');
+      expect(getOperationResolutionId('iptal', 123)).toBe(RESOLUTION_ID);
+      expect(getOperationResolutionId('iade', 123)).toBeNull();
+    });
+
+    it('alan yoksa ya da bozuksa ölçüm arayüzü açılmaz', async () => {
+      await ensureConversation();
+      mockedTurn.mockResolvedValueOnce({ ...guestFlow[1].response.body, resolution: { id: 'bozuk', kind: 'question' } });
+      await selectAssistantOption('menu.help', 'p4', 'Yardım');
+      expect(lastAssistant()).not.toHaveProperty('resolution');
+    });
   });
 });

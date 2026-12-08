@@ -65,3 +65,16 @@ describe('flushAssistantEventNow', () => {
     }
   });
 });
+
+describe('trackAssistantEvent — çözüm ölçümü', () => {
+  it('canlı destek olayına resolution_id ekler', async () => {
+    trackAssistantEvent('live_support_click', { blockId: 'ls1', resolutionId: '550e8400-e29b-41d4-a716-446655440000' }, { flushNow: true });
+    await flushPromises();
+    expect(mockedPost).toHaveBeenCalledWith(
+      'ast_test',
+      expect.arrayContaining([
+        expect.objectContaining({ type: 'live_support_click', block_id: 'ls1', resolution_id: '550e8400-e29b-41d4-a716-446655440000' }),
+      ]),
+    );
+  });
+});

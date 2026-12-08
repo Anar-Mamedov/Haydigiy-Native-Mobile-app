@@ -2,7 +2,9 @@ import { sendAssistantTurnDto } from '@/services/assistant.service';
 import type { AssistantTurnInput } from '@/types/assistant.types';
 import { normalizeBlocks, normalizeBreadcrumb } from '../api/assistant-blocks.mapper';
 import { getActiveAssistantSession, useAssistantStore } from '../store/use-assistant-store';
+import { rememberOperationResolution } from '../store/use-assistant-resolution-store';
 import { classifyAssistantError, isSilentlyRetryable } from '../utils/assistant-errors';
+import { parseResolutionOffer } from '../utils/assistant-resolution';
 import {
   assistantMessage,
   fallbackMessage,
@@ -48,7 +50,11 @@ const applySuccess = (key: string, body: Record<string, unknown> | null): void =
   store().updateMessage(key, { status: 'sent', retry: undefined });
   const state = parseTurnState(body, config);
   reportBlockIssues(state.issues);
-  if (state.blocks.length > 0) store().appendMessages([assistantMessage(state.blocks)]);
+  // Çözüm ölçümü: `operation` sohbette kart açmaz, iade/iptal ekranı için saklanır; diğerleri tura bağlanır.
+  const resolution = parseResolutionOffer(body.resolution);
+  if (resolution?.kind === 'operation') rememberOperationResolution(resolution.id, state.blocks);
+  const chatResolution = resolution && resolution.kind !== 'operation' ? resolution : undefined;
+  if (state.blocks.length > 0) store().appendMessages([assistantMessage(state.blocks, false, chatResolution)]);
   store().setTurnState(state.input, state.breadcrumb);
   const session = body.session as { expires_at?: unknown } | undefined;
   if (typeof session?.expires_at === 'string') store().updateExpiry(session.expires_at);

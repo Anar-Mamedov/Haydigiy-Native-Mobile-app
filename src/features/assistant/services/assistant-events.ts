@@ -3,7 +3,8 @@ import type { AssistantEvent, AssistantEventType } from '@/types/assistant.types
 import { getActiveAssistantSession } from '../store/use-assistant-store';
 
 /**
- * Ölçüm olayları (README §4.6). Yalnız izinli alanlar gider: type, at, block_id, kind, code.
+ * Ölçüm olayları (README §4.6). Yalnız izinli alanlar gider: type, at, block_id, kind, code
+ * (+ canlı destek olaylarında çözüm ölçümünün `resolution_id`'si).
  * Metin/ad/telefon ASLA gönderilmez. Kısa pencerede biriken olaylar tek istekte (≤20) gider;
  * oturum henüz yoksa kısa bir süre bekler, ~30 sn içinde açılmazsa bırakılır (akışı asla bekletmez).
  */
@@ -44,13 +45,14 @@ export function flushAssistantEvents(): Promise<void> {
 
 export function trackAssistantEvent(
   type: AssistantEventType,
-  details: { blockId?: string; kind?: string; code?: string } = {},
+  details: { blockId?: string; kind?: string; code?: string; resolutionId?: string } = {},
   options: { flushNow?: boolean } = {},
 ): void {
   const event: AssistantEvent = { type, at: new Date().toISOString() };
   if (details.blockId) event.block_id = details.blockId.slice(0, 64);
   if (details.kind) event.kind = details.kind.slice(0, 32);
   if (details.code) event.code = details.code.slice(0, 32);
+  if (details.resolutionId) event.resolution_id = details.resolutionId;
   queue.push(event);
   if (options.flushNow) void flushAssistantEvents();
   else if (!timer) schedule(FLUSH_DELAY_MS);
