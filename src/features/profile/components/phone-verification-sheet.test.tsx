@@ -19,7 +19,7 @@ jest.mock('tamagui', () => {
     return React.createElement(View, props);
   };
   SheetRoot.Frame = function SheetFrame({ children, ...props }: any) {
-    return React.createElement(View, props, children);
+    return React.createElement(View, { testID: 'phone-verification-sheet-frame', ...props }, children);
   };
 
   return { ...jest.requireActual('tamagui'), Sheet: SheetRoot };
@@ -49,5 +49,24 @@ describe('PhoneVerificationSheet', () => {
 
     sheet.props.onOpenChange(false);
     expect(onExit).toHaveBeenCalledTimes(1);
+  });
+
+  // Tam ekran yüzde snap klavye açılınca kalkamıyordu; kod alanı ve düğmeler klavyenin altında kalıyordu.
+  it('is a fitted form sheet that can lift above the keyboard', () => {
+    renderWithTamagui(
+      <PhoneVerificationSheet onExit={jest.fn()} open>
+        <Paragraph>OTP içeriği</Paragraph>
+      </PhoneVerificationSheet>,
+    );
+
+    const sheet = screen.getByTestId('phone-verification-sheet');
+    expect(sheet.props.snapPointsMode).toBe('fit');
+    expect(sheet.props.snapPoints).toBeUndefined();
+
+    const frame = screen.getByTestId('phone-verification-sheet-frame');
+    expect(typeof frame.props.maxHeight).toBe('number');
+    expect(frame.props.adjustPaddingForOffscreenContent).toBe(true);
+    expect(frame.props.overflow).toBe('visible');
+    expect(screen.getByTestId('phone-verification-sheet-bottom-cover')).toBeTruthy();
   });
 });

@@ -1,17 +1,24 @@
 import type { PropsWithChildren } from 'react';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Sheet, YStack } from 'tamagui';
 import { AppSheetOverlay } from '@/components/ui/app-sheet-overlay';
 import { KeyboardAwareSheetScrollView } from '@/components/ui/keyboard-aware-sheet-scroll-view';
+import { SheetBottomCover } from '@/components/ui/sheet-bottom-cover';
+import { useFitSheetMaxHeight } from '@/components/ui/use-fit-sheet-max-height';
 
 type PhoneVerificationSheetProps = PropsWithChildren<{
   onExit: () => void | Promise<void>;
   open: boolean;
 }>;
 
-/** A session-level, non-dismissible surface for mandatory phone verification. */
+/**
+ * A session-level, non-dismissible surface for mandatory phone verification.
+ *
+ * A form sheet like the others: it fits its OTP content and moves with the keyboard. A
+ * full-screen percent snap point cannot lift, so the code field and its buttons ended up
+ * behind the keyboard.
+ */
 export function PhoneVerificationSheet({ children, onExit, open }: PhoneVerificationSheetProps) {
-  const insets = useSafeAreaInsets();
+  const maxHeight = useFitSheetMaxHeight();
 
   return (
     <Sheet
@@ -24,19 +31,20 @@ export function PhoneVerificationSheet({ children, onExit, open }: PhoneVerifica
         if (!nextOpen) void onExit();
       }}
       open={open}
-      snapPoints={[100]}
-      snapPointsMode="percent"
+      snapPointsMode="fit"
     >
       <AppSheetOverlay />
-      <Sheet.Frame backgroundColor="$background">
-        <KeyboardAwareSheetScrollView
-          contentContainerStyle={{
-            flexGrow: 1,
-            justifyContent: 'center',
-            paddingTop: Math.max(insets.top, 16),
-          }}
-          testID="phone-verification-keyboard-aware-scroll"
-        >
+      <Sheet.Frame
+        adjustPaddingForOffscreenContent
+        backgroundColor="$background"
+        borderTopLeftRadius="$6"
+        borderTopRightRadius="$6"
+        maxHeight={maxHeight}
+        overflow="visible"
+        testID="phone-verification-sheet-frame"
+      >
+        <SheetBottomCover testID="phone-verification-sheet-bottom-cover" />
+        <KeyboardAwareSheetScrollView testID="phone-verification-keyboard-aware-scroll">
           <YStack
             alignSelf="center"
             gap="$3"
