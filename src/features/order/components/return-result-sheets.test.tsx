@@ -2,6 +2,7 @@ import { StyleSheet } from 'react-native';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { ReturnResultSheets } from './return-result-sheets';
 import { renderWithTamagui } from '@/test/render-with-tamagui';
+import { useAssistantResolutionStore } from '@/features/assistant/store/use-assistant-resolution-store';
 
 jest.mock('tamagui', () => {
   const React = jest.requireActual('react');
@@ -20,6 +21,14 @@ jest.mock('tamagui', () => {
 
   return { ...jest.requireActual('tamagui'), Sheet: SheetRoot };
 });
+
+jest.mock('@/features/assistant/services/assistant-operation-rating', () => ({
+  closeOperationRating: jest.fn(),
+  notifyOperationRatingShown: jest.fn(),
+  rateOperation: jest.fn(),
+}));
+
+const ASSISTANT_ID = '550e8400-e29b-41d4-a716-446655440000';
 
 describe('ReturnResultSheets', () => {
   it('expands the success sheet to the available screen height and keeps its action above the safe area', () => {
@@ -117,6 +126,52 @@ describe('ReturnResultSheets', () => {
       expect(screen.getByText('Yeniden dene')).toBeTruthy();
       expect(screen.getByText('Kapat')).toBeTruthy();
     });
+  });
+});
+
+describe('ReturnResultSheets — Haydi Asistan memnuniyet kartı', () => {
+  beforeEach(() => useAssistantResolutionStore.getState().reset());
+
+  it('assistant_resolution varsa başarı mesajının altında kart çizilir', () => {
+    renderWithTamagui(<ReturnResultSheets {...makeProps({ successMessage: 'İade talebiniz alındı.', assistantRatingId: ASSISTANT_ID })} />);
+
+    expect(screen.getByText('İade talebiniz alındı.')).toBeTruthy();
+    expect(screen.getByText('Haydi Asistan’dan memnun kaldınız mı?')).toBeTruthy();
+  });
+
+  it('500 sonucundaki kimlikle hata sayfasında da kart çizilir', () => {
+    renderWithTamagui(<ReturnResultSheets {...makeProps({ errorMessage: 'İade talebi oluşturulamadı.', assistantRatingId: ASSISTANT_ID })} />);
+
+    expect(screen.getByText('Haydi Asistan’dan memnun kaldınız mı?')).toBeTruthy();
+    expect(screen.getByLabelText('Yeniden dene')).toBeTruthy();
+  });
+
+  it('standart iadede kart yoktur', () => {
+    renderWithTamagui(<ReturnResultSheets {...makeProps({ successMessage: 'İade talebiniz alındı.' })} />);
+
+    expect(screen.queryByText('Haydi Asistan’dan memnun kaldınız mı?')).toBeNull();
+  });
+
+  it('iki sayfa da klavye uyumlu form sheet kalıbındadır (kartın yorum alanı)', () => {
+    renderWithTamagui(<ReturnResultSheets {...makeProps({ successMessage: 'Tamam', assistantRatingId: ASSISTANT_ID })} />);
+
+    const frame = screen.getByTestId('return-success-sheet-frame');
+    expect(frame.props.adjustPaddingForOffscreenContent).toBe(true);
+    expect(frame.props.overflow).toBe('visible');
+    expect(typeof frame.props.maxHeight).toBe('number');
+    expect(screen.getByTestId('return-success-sheet-bottom-cover')).toBeTruthy();
+    const scroll = screen.getByTestId('return-success-sheet-scroll');
+    expect(scroll.props.bounces).toBe(false);
+    expect(scroll.props.overScrollMode).toBe('never');
+    expect(screen.getByLabelText('Yorumunuz (isteğe bağlı)')).toBeTruthy();
+  });
+
+  it('hata sayfası da klavye uyumlu kaydırıcıyla çizilir', () => {
+    renderWithTamagui(<ReturnResultSheets {...makeProps({ errorMessage: 'Sunucu hatası', assistantRatingId: ASSISTANT_ID })} />);
+
+    expect(screen.getByTestId('return-error-sheet-frame').props.overflow).toBe('visible');
+    expect(screen.getByTestId('return-error-sheet-bottom-cover')).toBeTruthy();
+    expect(screen.getByTestId('return-error-sheet-scroll').props.alwaysBounceVertical).toBe(false);
   });
 });
 

@@ -1,9 +1,13 @@
 import { Image } from 'expo-image';
 import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CircleAlert, CircleCheck } from '@/components/ui/icons';
-import { Button, ScrollView, Sheet, XStack, YStack } from 'tamagui';
+import { Button, Sheet, XStack, YStack } from 'tamagui';
 import { Paragraph } from '@/components/ui/app-paragraph';
 import { AppSheetOverlay } from '@/components/ui/app-sheet-overlay';
+import { KeyboardAwareSheetScrollView } from '@/components/ui/keyboard-aware-sheet-scroll-view';
+import { SheetBottomCover } from '@/components/ui/sheet-bottom-cover';
+import { useFitSheetMaxHeight } from '@/components/ui/use-fit-sheet-max-height';
+import { AssistantOperationRating } from '@/features/assistant/components/resolution/assistant-operation-rating';
 import { ReturnMethod } from '@/types/order.types';
 
 const PTT_LOGO_URL = 'https://cdn.haydigiy.com/uploads/cargo-logos/ptt.png';
@@ -23,6 +27,11 @@ type Props = {
   onRecreatePtt: () => void;
   /** Genel hatada talebi aynı seçimlerle yeniden gönderir (web paritesi). */
   onRetry: () => void;
+  /**
+   * Asistan'dan gelinen iadenin `assistant_resolution` kimliği: sonucun hemen altında memnuniyet kartı.
+   * Kart yorum alanı taşıdığı için iki sayfa da form sheet kalıbındadır (klavye ile yukarı kayar).
+   */
+  assistantRatingId?: string | null;
 };
 
 function SuccessInfo({
@@ -91,9 +100,11 @@ export function ReturnResultSheets({
   onCloseError,
   onRecreatePtt,
   onRetry,
+  assistantRatingId = null,
 }: Props) {
   const insets = useSafeAreaInsets();
   const { height: frameHeight } = useSafeAreaFrame();
+  const frameMaxHeight = useFitSheetMaxHeight();
   const normalizedError = (errorMessage ?? '').toLocaleLowerCase('tr-TR');
   const showRecreate =
     normalizedError.includes('hepsijet') && normalizedError.includes('sistemde kayıtlı');
@@ -105,13 +116,23 @@ export function ReturnResultSheets({
       <Sheet
         dismissOnOverlayPress
         modal
+        moveOnKeyboardChange
         onOpenChange={(open: boolean) => !open && onCloseSuccess()}
         open={successMessage !== null}
         snapPointsMode="fit"
       >
         <AppSheetOverlay />
-        <Sheet.Frame backgroundColor="$background" borderTopLeftRadius="$6" borderTopRightRadius="$6">
-          <ScrollView
+        <Sheet.Frame
+          adjustPaddingForOffscreenContent
+          backgroundColor="$background"
+          borderTopLeftRadius="$6"
+          borderTopRightRadius="$6"
+          maxHeight={frameMaxHeight}
+          overflow="visible"
+          testID="return-success-sheet-frame"
+        >
+          <SheetBottomCover testID="return-success-sheet-bottom-cover" />
+          <KeyboardAwareSheetScrollView
             contentContainerStyle={{ gap: 16, padding: 20, paddingBottom: bottomContentPadding }}
             style={{ maxHeight: contentMaxHeight }}
             testID="return-success-sheet-scroll"
@@ -136,6 +157,7 @@ export function ReturnResultSheets({
                 {successMessage}
               </Paragraph>
             </YStack>
+            <AssistantOperationRating resolutionId={assistantRatingId} />
             <YStack backgroundColor="$blue2" borderColor="$blue6" borderRadius="$4" borderWidth={1} gap="$2" padding="$3">
               <SuccessInfo isStorePickup={isStorePickup} returnMethod={returnMethod} />
             </YStack>
@@ -151,20 +173,33 @@ export function ReturnResultSheets({
                 Siparişlerime dön
               </Paragraph>
             </Button>
-          </ScrollView>
+          </KeyboardAwareSheetScrollView>
         </Sheet.Frame>
       </Sheet>
 
       <Sheet
         dismissOnOverlayPress
         modal
+        moveOnKeyboardChange
         onOpenChange={(open: boolean) => !open && onCloseError()}
         open={errorMessage !== null}
         snapPointsMode="fit"
       >
         <AppSheetOverlay />
-        <Sheet.Frame backgroundColor="$background" borderTopLeftRadius="$6" borderTopRightRadius="$6">
-          <YStack gap="$3" padding="$5" paddingBottom={bottomContentPadding}>
+        <Sheet.Frame
+          adjustPaddingForOffscreenContent
+          backgroundColor="$background"
+          borderTopLeftRadius="$6"
+          borderTopRightRadius="$6"
+          maxHeight={frameMaxHeight}
+          overflow="visible"
+          testID="return-error-sheet-frame"
+        >
+          <SheetBottomCover testID="return-error-sheet-bottom-cover" />
+          <KeyboardAwareSheetScrollView
+            contentContainerStyle={{ gap: 12, padding: 20, paddingBottom: bottomContentPadding }}
+            testID="return-error-sheet-scroll"
+          >
             <XStack alignItems="center" gap="$2">
               <CircleAlert color="$red10" size={20} />
               <Paragraph color="$red10" fontSize={16} fontWeight="800">
@@ -174,6 +209,7 @@ export function ReturnResultSheets({
             <Paragraph color="$color" fontSize={14}>
               {errorMessage}
             </Paragraph>
+            <AssistantOperationRating resolutionId={assistantRatingId} />
 
             {showRecreate ? (
               <YStack gap="$3" paddingTop="$1">
@@ -245,7 +281,7 @@ export function ReturnResultSheets({
                 </Button>
               </XStack>
             )}
-          </YStack>
+          </KeyboardAwareSheetScrollView>
         </Sheet.Frame>
       </Sheet>
     </>
