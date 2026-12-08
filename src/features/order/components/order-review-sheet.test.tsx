@@ -58,6 +58,42 @@ describe('OrderReviewSheet', () => {
     expect(screen.getByPlaceholderText('Ürün hakkındaki düşüncelerinizi paylaşın.')).toBeTruthy();
   });
 
+  // Tam ekran yüzde snap klavye açılınca kalkamıyordu; Boy/Kilo sayı klavyesinin altında kalıyordu.
+  it('is a fitted form sheet that can lift above the keyboard', () => {
+    renderWithTamagui(<OrderReviewSheet item={item} onOpenChange={jest.fn()} open orderId="order-1" />);
+
+    const sheet = screen.getByTestId('order-review-sheet');
+    expect(sheet.props.snapPointsMode).toBe('fit');
+    expect(sheet.props.snapPoints).toBeUndefined();
+    expect(sheet.props.dismissOnSnapToBottom).toBeUndefined();
+
+    const frame = screen.getByTestId('order-review-sheet-frame');
+    expect(typeof frame.props.maxHeight).toBe('number');
+    expect(frame.props.adjustPaddingForOffscreenContent).toBe(true);
+    expect(frame.props.overflow).toBe('visible');
+    expect(screen.getByTestId('order-review-sheet-bottom-cover')).toBeTruthy();
+  });
+
+  it('starts from an empty form after it is closed', () => {
+    const onOpenChange = jest.fn();
+    renderWithTamagui(<OrderReviewSheet item={item} onOpenChange={onOpenChange} open orderId="order-1" />);
+
+    const placeholder = 'Ürün hakkındaki düşüncelerinizi paylaşın.';
+    fireEvent.changeText(screen.getByPlaceholderText(placeholder), 'Kalıbı tam oldu');
+    fireEvent.press(screen.getByLabelText('Kapat'));
+
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+    expect(screen.getByPlaceholderText(placeholder).props.value).toBe('');
+  });
+
+  it('labels every review input for screen readers', () => {
+    renderWithTamagui(<OrderReviewSheet item={item} onOpenChange={jest.fn()} open orderId="order-1" />);
+
+    for (const label of ['Yorumunuz', 'Boy (cm)', 'Kilo (kg)']) {
+      expect(screen.getByLabelText(label)).toBeTruthy();
+    }
+  });
+
   it('opens the shared Aydınlatma Metni inside the sheet and keeps the entered review', async () => {
     jest.mocked(getLegalDocumentDto).mockResolvedValue({
       slug: 'kisisel-verilerin-korunmasi',

@@ -1,12 +1,20 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Alert, Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'expo-image';
 import { ImagePlus, Star, X } from '@/components/ui/icons';
-import { Button, Input, Sheet, Spinner, TextArea, XStack, YStack } from 'tamagui';
+import { Button, Sheet, Spinner, TextArea, XStack, YStack } from 'tamagui';
 import { Paragraph } from '@/components/ui/app-paragraph';
-import { AppCheckbox, AppSheetOverlay, InlineTextLink, KeyboardAwareSheetScrollView } from '@/components/ui';
+import {
+  AppCheckbox,
+  AppInput,
+  AppSheetOverlay,
+  InlineTextLink,
+  KeyboardAwareSheetScrollView,
+  SheetBottomCover,
+  useFitSheetMaxHeight,
+} from '@/components/ui';
 import { WARNING_COLOR } from '@/lib/theme/colors';
 import { ReviewTarget } from '@/types/review.types';
 import { resolveReviewVariantId, ReviewPhoto } from '@/services/review.service';
@@ -65,9 +73,12 @@ export function OrderReviewSheet({
 
   const submit = useSubmitReviewMutation(orderId);
   const insets = useSafeAreaInsets();
+  const maxHeight = useFitSheetMaxHeight();
 
-  useEffect(() => {
-    if (!open) {
+  // Pencere her kapanışta boş forma döner. Tüm kapanışlar (X, gönderim sonrası) buradan geçer;
+  // sıfırlamayı `open` değişimine bağlı bir efekte koymak fazladan render zinciri kurardı.
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (!nextOpen) {
       setRating(0);
       setComment('');
       setHeight('');
@@ -76,7 +87,8 @@ export function OrderReviewSheet({
       setPhoto(null);
       setView('form');
     }
-  }, [open]);
+    onOpenChange(nextOpen);
+  };
 
   const pickPhoto = async () => {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -125,7 +137,7 @@ export function OrderReviewSheet({
         orderItemId: item.id,
         orderId,
       });
-      onOpenChange(false);
+      handleOpenChange(false);
       Alert.alert('Teşekkürler', 'Yorumunuz başarıyla kaydedildi.');
       onSubmitted?.();
     } catch {
@@ -136,17 +148,21 @@ export function OrderReviewSheet({
   const canSubmit = Boolean(rating) && consent && !submit.isPending;
 
   return (
-    <Sheet
-      disableDrag
-      modal
-      moveOnKeyboardChange
-      onOpenChange={onOpenChange}
-      open={open}
-      snapPoints={[100]}
-      snapPointsMode="percent"
-    >
+    // Form sheet: içeriğe göre boy (fit) + klavyeyle yukarı kayma. Tam ekran yüzde snap klavye
+    // açılınca kalkamıyordu ve Boy/Kilo alanları sayı klavyesinin altında kalıyordu. Yazılan yorum
+    // kaybolmasın diye örtüye basınca kapanmaz; kapatma başlıktaki X'ten.
+    <Sheet disableDrag modal moveOnKeyboardChange onOpenChange={handleOpenChange} open={open} snapPointsMode="fit">
       <AppSheetOverlay />
-      <Sheet.Frame backgroundColor="$background">
+      <Sheet.Frame
+        adjustPaddingForOffscreenContent
+        backgroundColor="$background"
+        borderTopLeftRadius="$6"
+        borderTopRightRadius="$6"
+        maxHeight={maxHeight}
+        overflow="visible"
+        testID="order-review-sheet-frame"
+      >
+        <SheetBottomCover testID="order-review-sheet-bottom-cover" />
         <XStack
           alignItems="center"
           borderBottomColor="$borderColor"
@@ -155,7 +171,7 @@ export function OrderReviewSheet({
           justifyContent="space-between"
           paddingBottom="$3"
           paddingHorizontal="$4"
-          paddingTop={insets.top + 12}
+          paddingTop="$4"
         >
           <Paragraph color="$color" fontSize={16} fontWeight="700">
             {VIEW_TITLES[view]}
@@ -164,7 +180,7 @@ export function OrderReviewSheet({
             accessibilityLabel="Kapat"
             accessibilityRole="button"
             hitSlop={8}
-            onPress={() => onOpenChange(false)}
+            onPress={() => handleOpenChange(false)}
             style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1, padding: 4 })}
           >
             <X color="$color10" size={22} />
@@ -188,7 +204,7 @@ export function OrderReviewSheet({
             <LegalDocumentContent slug="kisisel-verilerin-korunmasi" />
           </ReviewSheetInfoView>
         ) : (
-          <YStack flex={1} justifyContent="space-between">
+          <>
             <KeyboardAwareSheetScrollView
               contentContainerStyle={{ gap: 16, padding: 16 }}
               testID="order-review-keyboard-aware-scroll"
@@ -265,6 +281,7 @@ export function OrderReviewSheet({
                   </Paragraph>
                 </XStack>
                 <TextArea
+                  accessibilityLabel="Yorumunuz"
                   backgroundColor="$background"
                   borderColor="$borderColor"
                   maxFontSizeMultiplier={MAX_FONT_SCALE}
@@ -318,11 +335,10 @@ export function OrderReviewSheet({
                   <Paragraph color="$color" fontSize={13} fontWeight="700">
                     Boy (cm)
                   </Paragraph>
-                  <Input
-                    backgroundColor="$background"
-                    borderColor="$borderColor"
+                  <AppInput
+                    hideVisibleLabel
                     keyboardType="number-pad"
-                    maxFontSizeMultiplier={MAX_FONT_SCALE}
+                    label="Boy (cm)"
                     onChangeText={setHeight}
                     value={height}
                   />
@@ -331,11 +347,10 @@ export function OrderReviewSheet({
                   <Paragraph color="$color" fontSize={13} fontWeight="700">
                     Kilo (kg)
                   </Paragraph>
-                  <Input
-                    backgroundColor="$background"
-                    borderColor="$borderColor"
+                  <AppInput
+                    hideVisibleLabel
                     keyboardType="number-pad"
-                    maxFontSizeMultiplier={MAX_FONT_SCALE}
+                    label="Kilo (kg)"
                     onChangeText={setWeight}
                     value={weight}
                   />
@@ -384,7 +399,7 @@ export function OrderReviewSheet({
                 </XStack>
               </Button>
             </YStack>
-          </YStack>
+          </>
         )}
       </Sheet.Frame>
     </Sheet>

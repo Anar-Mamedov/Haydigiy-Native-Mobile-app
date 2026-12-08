@@ -12,13 +12,15 @@ type ReviewSheetInfoViewProps = {
 /**
  * Yorum penceresinde formun yerine açılan bilgi görünümü (yayınlama kriterleri,
  * Aydınlatma Metni): kaydırılan içerik ve forma dönen "Geri" butonu. Pencere
- * kapanmadığı için girilen puan, yorum ve görsel korunur.
+ * kapanmadığı için girilen puan, yorum ve görsel korunur. Pencere içeriğe göre boylandığı
+ * (fit) için `flex={1}` değil `flexShrink`: uzun metinde pencerenin üst sınırına kadar büyür,
+ * sonra kaydırılır.
  */
 export function ReviewSheetInfoView({ children, onBack, testID }: ReviewSheetInfoViewProps) {
   const insets = useSafeAreaInsets();
 
   return (
-    <YStack flex={1} justifyContent="space-between" testID={testID}>
+    <YStack flexShrink={1} testID={testID}>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 8 }}>{children}</ScrollView>
       <YStack
         borderTopColor="$borderColor"
