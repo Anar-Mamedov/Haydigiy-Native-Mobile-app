@@ -279,7 +279,24 @@ export interface AssistantEvent {
   block_id?: string;
   kind?: string;
   code?: string;
+  /** Yalnız `live_support_click` / `live_support_copy`: turda çözüm ölçümü varsa kimliği. */
+  resolution_id?: string;
 }
+
+/**
+ * Çözüm ölçümü (`X-Assistant-Resolution-Version: 1`). Turn cevabındaki isteğe bağlı `resolution` alanı:
+ * `question` → "Sorunun çözüldü mü?" kartı, `support` → kart açılmaz (ikisinde de canlı destek olaylarına
+ * kimlik eklenir), `operation` → iade/iptal ekranı için saklanır (sohbette kart açılmaz).
+ */
+export type AssistantResolutionKind = 'question' | 'support' | 'operation';
+
+export interface AssistantResolutionOffer {
+  id: string;
+  kind: AssistantResolutionKind;
+}
+
+/** Asistanın yönlendirdiği site işlemi; turn cevabındaki niyet adlarıyla aynı. */
+export type AssistantOperationTopic = 'iade' | 'iptal';
 
 /** Sohbet listesindeki tek satır (müşteri balonu ya da asistan turu). */
 export type AssistantMessage =
@@ -302,4 +319,6 @@ export type AssistantMessage =
        * deneme müşteri balonunun yanındadır).
        */
       fallback?: { text: string; retrySession?: boolean };
+      /** Bu tura ait çözüm ölçümü (yalnız `question` ve `support`; geçmişten geri yüklenen turda yoktur). */
+      resolution?: AssistantResolutionOffer;
     };
