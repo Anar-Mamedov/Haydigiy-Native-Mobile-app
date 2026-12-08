@@ -14,11 +14,18 @@ import { AssistantLiveSupport } from './blocks/assistant-live-support';
 import { AssistantImage, AssistantVideo } from './blocks/assistant-media-blocks';
 import { AssistantOrderCard, AssistantOrderList } from './blocks/assistant-order-blocks';
 import { AssistantTimelineBlock } from './blocks/assistant-timeline-block';
+import { AssistantResolutionQuestion } from './resolution/assistant-resolution-question';
 
-type BlockViewProps = { block: AssistantBlock; restored: boolean; texts: AssistantTexts };
+type BlockViewProps = {
+  block: AssistantBlock;
+  restored: boolean;
+  texts: AssistantTexts;
+  /** Bu turun çözüm ölçümü kimliği: canlı destek dokunma/kopyalama olaylarına eklenir. */
+  resolutionId?: string;
+};
 
 /** Bilinmeyen tür buraya hiç ulaşmaz (eşleme aşamasında atlanır, kural 3). */
-function AssistantBlockView({ block, restored, texts }: BlockViewProps) {
+function AssistantBlockView({ block, restored, texts, resolutionId }: BlockViewProps) {
   switch (block.type) {
     case 'text':
       return (
@@ -45,6 +52,7 @@ function AssistantBlockView({ block, restored, texts }: BlockViewProps) {
           href={block.href}
           label={block.label}
           numberLabel={block.number_label}
+          resolutionId={resolutionId}
           texts={texts}
         />
       );
@@ -99,11 +107,21 @@ function UserItem({ message, texts }: { message: UserMessage; texts: AssistantTe
 
 function BotItem({ message, texts }: { message: BotMessage; texts: AssistantTexts }) {
   const live = useAssistantStore((state) => state.config?.fallback.live_support);
+  const { resolution } = message;
   return (
     <YStack alignSelf="flex-start" gap="$2" maxWidth="94%" width="100%">
       {message.blocks.map((block) => (
-        <AssistantBlockView block={block} key={block.id} restored={message.restored} texts={texts} />
+        <AssistantBlockView
+          block={block}
+          key={block.id}
+          resolutionId={resolution?.id}
+          restored={message.restored}
+          texts={texts}
+        />
       ))}
+      {resolution?.kind === 'question' && !message.restored ? (
+        <AssistantResolutionQuestion resolutionId={resolution.id} />
+      ) : null}
       {message.fallback ? (
         <YStack gap="$2">
           {message.fallback.text ? (

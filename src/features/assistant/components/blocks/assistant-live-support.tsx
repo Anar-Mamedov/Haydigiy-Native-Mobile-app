@@ -19,6 +19,8 @@ type AssistantLiveSupportProps = {
   hint?: string;
   copyText?: string;
   blockId?: string;
+  /** Turun çözüm ölçümü kimliği (question/support): dokunma ve kopyalama olaylarına eklenir; adres ve mesaj değişmez. */
+  resolutionId?: string;
 };
 
 const LIVE_SUPPORT_MIN_HEIGHT = 52;
@@ -35,18 +37,19 @@ export function AssistantLiveSupport({
   hint,
   copyText,
   blockId,
+  resolutionId,
 }: AssistantLiveSupportProps) {
   const [showBackup, setShowBackup] = useState(false);
   const { state, copy } = useAssistantCopy();
 
   const handleOpen = () => {
-    openAssistantWhatsapp(href, { blockId });
+    openAssistantWhatsapp(href, { blockId, resolutionId });
     setShowBackup(true);
   };
 
   const handleCopy = async () => {
     if (!copyText) return;
-    if ((await copy(copyText)) === 'copied') trackAssistantEvent('live_support_copy', { blockId });
+    if ((await copy(copyText)) === 'copied') trackAssistantEvent('live_support_copy', { blockId, resolutionId });
   };
 
   return (

@@ -1,5 +1,6 @@
 import { styled, YStack, type ColorTokens } from 'tamagui';
 import { Paragraph } from '@/components/ui/app-paragraph';
+import { MIN_TOUCH_TARGET } from '@/components/ui/icon-button';
 import type { AssistantTone } from '@/types/assistant.types';
 
 /**
@@ -47,6 +48,31 @@ export const AssistantCard = styled(YStack, {
   borderWidth: 1,
   gap: '$2',
   padding: '$3.5',
+});
+
+/**
+ * Sohbetteki yuvarlak seçenek düğmesi (çip görünümü, ör. "Evet / Hayır"). Sunucunun `chips` düğmeleriyle
+ * aynı renkler: açık turuncu zemin, turuncu kenar; yazı `AssistantChoiceText` ile `$brandTintText`.
+ */
+export const AssistantChoiceButton = styled(YStack, {
+  name: 'AssistantChoiceButton',
+  alignItems: 'center',
+  backgroundColor: '$assistantAccentTint',
+  borderColor: '$assistantAccentTintBorder',
+  borderRadius: '$10',
+  borderWidth: 1,
+  justifyContent: 'center',
+  minHeight: MIN_TOUCH_TARGET,
+  paddingHorizontal: '$4',
+  paddingVertical: '$2',
+  pressStyle: { backgroundColor: '$color3' },
+});
+
+export const AssistantChoiceText = styled(Paragraph, {
+  name: 'AssistantChoiceText',
+  color: '$brandTintText',
+  fontSize: 14,
+  fontWeight: '700',
 });
 
 /**
