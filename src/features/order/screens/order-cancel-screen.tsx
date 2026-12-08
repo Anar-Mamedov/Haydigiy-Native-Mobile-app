@@ -12,6 +12,7 @@ import { CancelItemRow } from '../components/cancel-item-row';
 import { OrderItemGroupCard } from '../components/order-item-group-card';
 import { CancelReasonSheet } from '../components/cancel-reason-sheet';
 import { CampaignBreakWarningSheet } from '../components/campaign-break-warning-sheet';
+import { OrderCancelResultSheet } from '../components/order-cancel-result-sheet';
 import { formatOrderPrice } from '../utils/order-status';
 
 export function OrderCancelScreen() {
@@ -243,6 +244,8 @@ export function OrderCancelScreen() {
         open={controller.showWarning}
         preview={controller.warningPreview}
       />
+
+      <OrderCancelResultSheet onClose={controller.closeOperationResult} result={controller.operationResult} />
     </AppScreen>
   );
 }
