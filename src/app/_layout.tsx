@@ -1,4 +1,4 @@
-import '@tamagui/native/setup-keyboard-controller';
+import '@/lib/tamagui-native-setup';
 import { useEffect } from 'react';
 import { useFonts } from 'expo-font';
 import { SplashScreen, Stack } from 'expo-router';
