@@ -5,6 +5,7 @@ import { AppSheetOverlay } from '@/components/ui/app-sheet-overlay';
 import { IconButton } from '@/components/ui/icon-button';
 import { KeyboardAwareSheetScrollView } from '@/components/ui/keyboard-aware-sheet-scroll-view';
 import { SheetBottomCover } from '@/components/ui/sheet-bottom-cover';
+import { useFitSheetMaxHeight } from '@/components/ui/use-fit-sheet-max-height';
 import { Calculator, X } from '@/components/ui/icons';
 import { useSizeCalculator, type SizeCalculatorGender } from '../hooks/use-size-calculator';
 
@@ -26,6 +27,7 @@ type SizeCalculatorModalProps = {
  * focused boy/kilo inputs stay visible above the native keyboard.
  */
 export function SizeCalculatorModal({ open, onOpenChange, onCalculateComplete }: SizeCalculatorModalProps) {
+  const maxHeight = useFitSheetMaxHeight();
   const {
     calculate,
     error,
@@ -57,7 +59,7 @@ export function SizeCalculatorModal({ open, onOpenChange, onCalculateComplete }:
         borderBottomRightRadius={0}
         borderTopLeftRadius={16}
         borderTopRightRadius={16}
-        maxHeight="92%"
+        maxHeight={maxHeight}
         overflow="visible"
         testID="size-calculator-sheet-frame"
       >

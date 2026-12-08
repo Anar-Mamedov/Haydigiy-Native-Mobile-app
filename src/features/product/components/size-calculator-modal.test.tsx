@@ -55,6 +55,7 @@ describe('SizeCalculatorModal', () => {
     const frame = screen.getByTestId('size-calculator-sheet-frame');
     expect(frame.props.adjustPaddingForOffscreenContent).toBe(true);
     expect(frame.props.overflow).toBe('visible');
+    expect(typeof frame.props.maxHeight).toBe('number');
     expect(
       StyleSheet.flatten(screen.getByTestId('size-calculator-sheet-bottom-cover').props.style)?.height,
     ).toBe(84);
