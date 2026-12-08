@@ -71,6 +71,7 @@ describe('NewIbanModal', () => {
     expect(screen.getByTestId('new-iban-sheet-overlay').props.backgroundColor).toBe('$overlay');
     expect(screen.getByTestId('new-iban-sheet-frame').props.adjustPaddingForOffscreenContent).toBe(true);
     expect(screen.getByTestId('new-iban-sheet-frame').props.overflow).toBe('visible');
+    expect(typeof screen.getByTestId('new-iban-sheet-frame').props.maxHeight).toBe('number');
     expect(screen.getByTestId('new-iban-sheet-frame').props.borderBottomLeftRadius).toBe(0);
     expect(screen.getByTestId('new-iban-sheet-frame').props.borderBottomRightRadius).toBe(0);
     expect(StyleSheet.flatten(screen.getByTestId('new-iban-sheet-bottom-cover').props.style)?.height).toBe(84);

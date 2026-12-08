@@ -7,6 +7,7 @@ import {
   AppSheetOverlay,
   KeyboardAwareSheetScrollView,
   SheetBottomCover,
+  useFitSheetMaxHeight,
 } from '@/components/ui';
 import { useAddPaymentMethodMutation } from '../api/return.mutations';
 import {
@@ -32,6 +33,7 @@ export function NewIbanModal({ open, onClose, onSuccess }: Props) {
   const [isDefault, setIsDefault] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const addMutation = useAddPaymentMethodMutation();
+  const maxHeight = useFitSheetMaxHeight();
   const isIbanValid = isValidTurkishIban(iban);
   const ibanFormatError = iban !== '' && !isIbanValid ? IBAN_FORMAT_ERROR : undefined;
 
@@ -88,7 +90,7 @@ export function NewIbanModal({ open, onClose, onSuccess }: Props) {
         borderBottomRightRadius={0}
         borderTopLeftRadius="$6"
         borderTopRightRadius="$6"
-        maxHeight="92%"
+        maxHeight={maxHeight}
         overflow="visible"
       >
         <SheetBottomCover testID="new-iban-sheet-bottom-cover" />
