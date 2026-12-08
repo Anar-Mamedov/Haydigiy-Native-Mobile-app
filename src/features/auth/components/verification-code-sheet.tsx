@@ -6,6 +6,7 @@ import { KeyboardAwareSheetScrollView } from '@/components/ui/keyboard-aware-she
 import { OtpCodeInput } from '@/components/ui/otp-code-input';
 import { Paragraph } from '@/components/ui/app-paragraph';
 import { SheetBottomCover } from '@/components/ui/sheet-bottom-cover';
+import { useFitSheetMaxHeight } from '@/components/ui/use-fit-sheet-max-height';
 import { formatOtpCooldown } from '../utils/otp-delivery';
 
 /** Texts that tell one verification flow from another. */
@@ -71,6 +72,7 @@ export function VerificationCodeSheet({
   submitTone = 'brand',
   testIDPrefix,
 }: VerificationCodeSheetProps) {
+  const maxHeight = useFitSheetMaxHeight();
   const isCoolingDown = cooldownSeconds > 0;
   const canSubmit = code.length === codeLength && !isVerifying;
   const submitStyle = SUBMIT_TONE_STYLES[submitTone];
@@ -101,7 +103,7 @@ export function VerificationCodeSheet({
       <Sheet.Frame
         adjustPaddingForOffscreenContent
         backgroundColor="$background"
-        maxHeight="92%"
+        maxHeight={maxHeight}
         overflow="visible"
         testID={`${testIDPrefix}-sheet-frame`}
       >

@@ -64,7 +64,8 @@ describe('VerificationCodeSheet', () => {
     const frame = screen.getByTestId('email-verification-sheet-frame');
     expect(frame.props.adjustPaddingForOffscreenContent).toBe(true);
     expect(frame.props.overflow).toBe('visible');
-    expect(frame.props.maxHeight).toBe('92%');
+    // Fit mode ignores a percent max height; the shared hook gives an absolute one.
+    expect(typeof frame.props.maxHeight).toBe('number');
     expect(screen.getByTestId('email-verification-sheet-bottom-cover')).toBeTruthy();
 
     const scroller = screen.getByTestId('email-verification-keyboard-aware-scroll');

@@ -58,7 +58,8 @@ describe('PhoneChangeVerificationSheet', () => {
     const frame = screen.getByTestId('phone-change-verification-sheet-frame');
     expect(frame.props.adjustPaddingForOffscreenContent).toBe(true);
     expect(frame.props.overflow).toBe('visible');
-    expect(frame.props.maxHeight).toBe('92%');
+    // Fit mode ignores a percent max height; the shared hook gives an absolute one.
+    expect(typeof frame.props.maxHeight).toBe('number');
     expect(screen.getByTestId('phone-change-verification-sheet-bottom-cover')).toBeTruthy();
 
     const scroller = screen.getByTestId('phone-change-verification-keyboard-aware-scroll');
