@@ -4,6 +4,7 @@
  */
 
 import { Product, ProductSize, ProductVariant } from '@/types/product.types';
+import { formatSizeDisplayName } from './size-display-name';
 
 /** Fiyat kutularının ihtiyaç duyduğu alanlar; ürün modelindeki adlarla aynıdır. */
 export type ProductPricing = Pick<Product, 'discountRate' | 'firstPrice' | 'hasDiscount' | 'price'>;
@@ -12,7 +13,7 @@ export type ProductPricing = Pick<Product, 'discountRate' | 'firstPrice' | 'hasD
 export type ProductBasePricing = Pick<ProductPricing, 'firstPrice' | 'price'>;
 
 export type SizeSpecialPrice = {
-  /** Aynı özel fiyattan satılan, stokta olan bedenler. */
+  /** Aynı özel fiyattan satılan, stokta olan bedenlerin ekranda yazılan adları (ör. "27(S)"). */
   sizeNames: string[];
   price: number;
 };
@@ -100,8 +101,8 @@ export function resolveSizeSpecialPrice(
 
   for (const size of sizes) {
     const sizePrice = size.price;
-    const name = size.name?.trim();
-    if (!size.hasStock || !name || !hasOwnVariantPrice(sizePrice) || sizePrice >= productPrice) continue;
+    if (!size.hasStock || !size.name?.trim() || !hasOwnVariantPrice(sizePrice) || sizePrice >= productPrice) continue;
+    const name = formatSizeDisplayName(size);
 
     if (!best || sizePrice < best.price) {
       best = { sizeNames: [name], price: sizePrice };

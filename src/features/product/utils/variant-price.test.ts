@@ -71,6 +71,15 @@ describe('resolveSizeSpecialPrice', () => {
     expect(resolveSizeSpecialPrice(sizes, 349.99)).toEqual({ price: 299.99, sizeNames: ['S', 'M'] });
   });
 
+  it('names the sizes with their product specific label', () => {
+    const sizes = [
+      { name: '27', label: 'S', hasStock: true, price: 299.99 },
+      { name: '28', hasStock: true, price: 299.99 },
+    ];
+
+    expect(resolveSizeSpecialPrice(sizes, 349.99)).toEqual({ price: 299.99, sizeNames: ['27(S)', '28'] });
+  });
+
   it('ignores special prices when the product price itself is unusable', () => {
     expect(resolveSizeSpecialPrice([{ name: 'S', hasStock: true, price: 299.99 }], 0)).toBeNull();
   });
