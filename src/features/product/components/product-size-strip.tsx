@@ -3,6 +3,7 @@ import { XStack, styled } from 'tamagui';
 import { Paragraph } from '@/components/ui/app-paragraph';
 import { COMPACT_MAX_FONT_SCALE } from '@/lib/theme/font-scale';
 import { ProductSize } from '@/types/product.types';
+import { formatSizeDisplayName } from '../utils/size-display-name';
 
 type ProductSizeStripProps = {
   sizes?: ProductSize[];
@@ -39,8 +40,9 @@ const SizeChip = styled(XStack, {
   } as const,
 });
 
-function getSizeAccessibilityLabel({ hasStock, name }: ProductSize) {
-  return hasStock ? `${name} beden, stokta var` : `${name} beden, tükendi`;
+function getSizeAccessibilityLabel(size: ProductSize) {
+  const name = formatSizeDisplayName(size);
+  return size.hasStock ? `${name} beden, stokta var` : `${name} beden, tükendi`;
 }
 
 /**
@@ -76,7 +78,7 @@ export function ProductSizeStrip({ sizes, testID = SIZE_STRIP_TEST_ID }: Product
             maxFontSizeMultiplier={COMPACT_MAX_FONT_SCALE}
             style={{ textDecorationLine: size.hasStock ? 'none' : 'line-through' }}
           >
-            {size.name}
+            {formatSizeDisplayName(size)}
           </Paragraph>
         </SizeChip>
       ))}

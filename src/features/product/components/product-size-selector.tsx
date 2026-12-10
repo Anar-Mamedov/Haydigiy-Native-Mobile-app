@@ -8,6 +8,7 @@ import { MIN_TOUCH_TARGET } from '@/components/ui/icon-button';
 import { TextActionButton } from '@/components/ui/text-action-button';
 import { FeatureIcon, ProductVariant } from '@/types/product.types';
 import { COMPACT_MAX_FONT_SCALE, useFontScale } from '@/lib/theme/font-scale';
+import { formatSizeDisplayName } from '../utils/size-display-name';
 import { type ProductBasePricing, resolveVariantDiscountRate } from '../utils/variant-price';
 import { ProductFeatureDescriptionList } from './product-feature-tags';
 import { ProductSizeSelectorSkeleton } from './product-size-skeleton';
@@ -112,6 +113,7 @@ export function ProductSizeSelector({
           // Rozet yalnızca alınabilen bedende: tükenmiş ya da satışa kapalı bedende indirim vaat edilmez.
           const discountRate = isAvailable ? resolveVariantDiscountRate(variant.price, productPricing) : undefined;
           const discountLabel = discountRate !== undefined ? `, yüzde ${discountRate} indirimli` : '';
+          const sizeName = formatSizeDisplayName(variant);
 
           return (
             <Pressable
@@ -121,7 +123,7 @@ export function ProductSizeSelector({
               onPress={() => onSelectVariant(variant)}
               accessibilityRole="button"
               accessibilityState={{ disabled: !isApprovedForSale, selected: isSelected }}
-              accessibilityLabel={`Beden ${variant.name}${discountLabel} ${!isApprovedForSale ? 'satışa kapalı' : isAvailable ? 'seçilebilir' : 'stokta yok, gelince haber ver'}`}
+              accessibilityLabel={`Beden ${sizeName}${discountLabel} ${!isApprovedForSale ? 'satışa kapalı' : isAvailable ? 'seçilebilir' : 'stokta yok, gelince haber ver'}`}
               style={({ pressed }) => ({
                 justifyContent: 'center',
                 minHeight: MIN_TOUCH_TARGET,
@@ -175,8 +177,7 @@ export function ProductSizeSelector({
                     textDecorationLine: isAvailable ? 'none' : 'line-through',
                   }}
                 >
-                  {variant.name}
-                  {variant.name2 ? ` (${variant.name2})` : ''}
+                  {sizeName}
                 </Paragraph>
 
                 {/* Diagonal Line and Bell Badge for Out of Stock */}

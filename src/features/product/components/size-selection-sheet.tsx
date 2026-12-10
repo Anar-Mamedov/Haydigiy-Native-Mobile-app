@@ -10,6 +10,7 @@ import { DiscountRateBadge } from '@/components/ui/discount-rate-badge';
 import { COMPACT_MAX_FONT_SCALE } from '@/lib/theme/font-scale';
 import { FeatureIcon, ProductVariant } from '@/types/product.types';
 import { resolveProductActionState } from '../utils/product-action-state';
+import { formatSizeDisplayName } from '../utils/size-display-name';
 import { type ProductBasePricing, resolveVariantDiscountRate } from '../utils/variant-price';
 import { ProductFeatureDescriptionList } from './product-feature-tags';
 import { ProductDetailDiscountPrice } from './product-price';
@@ -168,16 +169,17 @@ export function SizeSelectionSheet({
                   const selected = isApprovedForSale && selectedVariant?.id === variant.id;
                   // Rozet yalnızca alınabilen bedende: tükenmiş ya da satışa kapalı bedende indirim vaat edilmez.
                   const discountRate = available ? resolveVariantDiscountRate(variant.price, productPricing) : undefined;
+                  const sizeName = formatSizeDisplayName(variant);
                   return (
                     <XStack
                       accessibilityLabel={
                         !isApprovedForSale
-                          ? `Beden ${variant.name} satışa kapalı`
+                          ? `Beden ${sizeName} satışa kapalı`
                           : available
                           ? discountRate !== undefined
-                            ? `Beden ${variant.name}, yüzde ${discountRate} indirimli`
-                            : `Beden ${variant.name}`
-                          : `Beden ${variant.name} stokta yok, gelince haber ver`
+                            ? `Beden ${sizeName}, yüzde ${discountRate} indirimli`
+                            : `Beden ${sizeName}`
+                          : `Beden ${sizeName} stokta yok, gelince haber ver`
                       }
                       accessibilityRole="button"
                       accessibilityState={{ disabled: !isApprovedForSale, selected }}
@@ -203,8 +205,7 @@ export function SizeSelectionSheet({
                         fontWeight="600"
                         textDecorationLine={available ? 'none' : 'line-through'}
                       >
-                        {variant.name}
-                        {variant.name2 ? ` (${variant.name2})` : ''}
+                        {sizeName}
                       </Paragraph>
 
                       {/* Köşeden taşan indirim rozeti (webdeki beden butonuyla aynı). */}
