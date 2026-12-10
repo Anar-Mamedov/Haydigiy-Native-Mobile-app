@@ -2,6 +2,8 @@ import { BundleItem, BundleSummary } from '@/types/bundle.types';
 
 export type ProductSize = {
   name: string;
+  /** Ürüne özel beden etiketi (ör. 27 bedenine "S"); ekranda "27(S)" olarak gösterilir. */
+  label?: string;
   hasStock: boolean;
   /** Bedene özel fiyat; boş ya da `0` ise ürünün varsayılan fiyatı geçerlidir. */
   price?: number;
@@ -142,6 +144,8 @@ export type ProductVariant = {
   id: string;
   name: string;
   name2?: string | null;
+  /** Ürüne özel beden etiketi (ör. 27 bedenine "S"); ekranda "27(S)" olarak gösterilir. */
+  label?: string;
   quantity: number;
   /** Bedene özel fiyat; `0` ise bedenin kendi fiyatı yoktur ve ürünün fiyatı geçerlidir. */
   price: number;
