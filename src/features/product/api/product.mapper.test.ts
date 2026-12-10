@@ -178,6 +178,20 @@ describe('mapSearchProductDto', () => {
     ]);
   });
 
+  it('carries the product specific size label of list sizes', () => {
+    const fromStock = mapSearchProductDto({
+      ...baseProductDto,
+      stock_variants: [{ id: 164513, name: '27', quantity: '5', price: null, label: 'S' }],
+    });
+    expect(fromStock.sizes).toEqual([{ name: '27', label: 'S', hasStock: true, price: undefined }]);
+
+    const fromVariants = mapSearchProductDto({
+      ...baseProductDto,
+      variants: [{ id: 164513, name: '27', label: 'S' }],
+    });
+    expect(fromVariants.sizes).toEqual([{ name: '27', label: 'S', hasStock: true }]);
+  });
+
   it('marks a package product coming from a list response', () => {
     expect(mapSearchProductDto({ ...baseProductDto, is_bundle: true }).isBundle).toBe(true);
   });
@@ -340,6 +354,28 @@ describe('mapProductDetailDto', () => {
       'En çok favorilenen ürün',
     );
     expect(mapProductDetailDto(baseDetailDto).rankingText).toBeNull();
+  });
+
+  it('maps the detail variants with their pivot data and product specific size label', () => {
+    const product = mapProductDetailDto({
+      id: 80872,
+      name: 'Keten Etek',
+      slug: 'keten-etek-80872',
+      price: 219.99,
+      variants: [
+        { id: 164513, name: '27', name_2: null, pivot: { id: 1234, stock_code: 'X-27', quantity: '5', price: '219.99', label: 'S' } },
+        { id: 164514, name: '28', name_2: null, pivot: { id: 1235, stock_code: 'X-28', quantity: '0', price: '219.99', label: null } },
+      ],
+    });
+
+    expect(product.variants).toEqual([
+      { id: '164513', name: '27', name2: null, label: 'S', quantity: 5, price: 219.99, hasStock: true, pivotId: '1234' },
+      { id: '164514', name: '28', name2: null, label: undefined, quantity: 0, price: 219.99, hasStock: false, pivotId: '1235' },
+    ]);
+    expect(product.sizes).toEqual([
+      { name: '27', label: 'S', hasStock: true },
+      { name: '28', hasStock: false },
+    ]);
   });
 
   it('maps the list the ranking badge links to', () => {

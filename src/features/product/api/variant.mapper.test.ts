@@ -19,6 +19,20 @@ describe('mapVariant', () => {
     });
   });
 
+  it('reads the product specific size label from the pivot (product detail)', () => {
+    const result = mapVariant({ id: 164513, name: '27', pivot: { id: 1234, quantity: '2', label: 'S' } });
+    expect(result.label).toBe('S');
+  });
+
+  it('reads the size label from the variant itself (search results)', () => {
+    expect(mapVariant({ id: 164513, name: '27', label: ' S ' }).label).toBe('S');
+  });
+
+  it('treats a missing or blank label as no label', () => {
+    expect(mapVariant({ id: 1, name: '27', pivot: { id: 2, label: null } }).label).toBeUndefined();
+    expect(mapVariant({ id: 1, name: '27', label: '  ' }).label).toBeUndefined();
+  });
+
   it('marks out-of-stock and falls back to the variant id when no pivot', () => {
     const result = mapVariant({ id: 7, name: '40', quantity: 0 });
     expect(result.hasStock).toBe(false);

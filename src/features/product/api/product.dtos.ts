@@ -119,6 +119,8 @@ export interface SearchProductDto {
     quantity: string | number;
     /** Bedene özel fiyat; `null` ise ürünün varsayılan fiyatı geçerlidir. */
     price?: number | string | null;
+    /** Ürüne özel beden etiketi (ör. 27 bedenine "S"). */
+    label?: string | null;
   }[];
   variant_names?: string[];
   variants?: {
@@ -126,6 +128,8 @@ export interface SearchProductDto {
     name: string;
     parent_id?: number;
     name_2?: string | null;
+    /** Ürüne özel beden etiketi (ör. 27 bedenine "S"). */
+    label?: string | null;
   }[];
   medias?: {
     id: number;

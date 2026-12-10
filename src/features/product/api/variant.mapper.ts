@@ -11,7 +11,22 @@ interface VariantDto {
   name_2?: string | null;
   quantity?: number | string;
   price?: number | string;
-  pivot?: { id?: number | string; quantity?: number | string; price?: number | string };
+  /** Arama yanıtlarında ürüne özel beden etiketi doğrudan varyantta gelir. */
+  label?: string | null;
+  pivot?: {
+    id?: number | string;
+    quantity?: number | string;
+    price?: number | string;
+    /** Ürün detayında ürüne özel beden etiketi (ör. 27 bedenine "S") pivot satırında gelir. */
+    label?: string | null;
+  };
+}
+
+/** Boş gelen etiketi "etiket yok" sayar; ekranda "27()" gibi bir gösterim oluşmaz. */
+export function normalizeSizeLabel(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const trimmed = value.trim();
+  return trimmed === '' ? undefined : trimmed;
 }
 
 /** Maps a raw variant DTO to the domain `ProductVariant` (shared across endpoints). */
@@ -21,6 +36,7 @@ export function mapVariant(dto: VariantDto): ProductVariant {
     id: String(dto.id),
     name: dto.name,
     name2: dto.name_2 ?? null,
+    label: normalizeSizeLabel(dto.pivot?.label ?? dto.label),
     quantity,
     price: parseSafely(dto.pivot?.price ?? dto.price),
     hasStock: quantity > 0,

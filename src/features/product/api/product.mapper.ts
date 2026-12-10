@@ -22,6 +22,7 @@ import {
 } from '@/types/product.types';
 import { resolveCdnUrl } from '@/utils/cdn';
 import { ProductReviewDto, ProductReviewPageDto } from './product-reviews.dtos';
+import { mapVariants, normalizeSizeLabel } from './variant.mapper';
 import { mapBundleItems, mapBundleSummary } from '@/features/bundle/api/bundle.mapper';
 
 function getImageUrl(path: string | null | undefined): string {
@@ -355,6 +356,7 @@ function extractSizes(dto: SearchProductDto): ProductSize[] {
   if (Array.isArray(dto.stock_variants)) {
     sizesList = dto.stock_variants.map((v) => ({
       name: v.name,
+      label: normalizeSizeLabel(v.label),
       hasStock: parseSafely(v.quantity) > 0,
       price: parseOptionalNumber(v.price),
     }));
@@ -368,6 +370,7 @@ function extractSizes(dto: SearchProductDto): ProductSize[] {
       .filter((v) => Boolean(v.name))
       .map((v) => ({
         name: v.name,
+        label: normalizeSizeLabel(v.label),
         hasStock: true,
       }));
   }
@@ -464,17 +467,9 @@ export function mapProductDetailDto(dto: any): Product {
       }))
     : [];
 
-  const variantsMapped = Array.isArray(dto.variants)
-    ? dto.variants.map((v: any) => ({
-        id: String(v.id),
-        name: v.name,
-        name2: v.name_2,
-        quantity: parseSafely(v.pivot?.quantity || v.quantity),
-        price: parseSafely(v.pivot?.price || v.price),
-        hasStock: parseSafely(v.pivot?.quantity || v.quantity) > 0,
-        pivotId: v.pivot?.id != null ? String(v.pivot.id) : String(v.id),
-      }))
-    : [];
+  // Detay, yorum ve soru cevaplarındaki bedenler tek eşleyiciden geçer (pivot adet,
+  // fiyat, sepet id'si ve ürüne özel beden etiketi).
+  const variantsMapped = mapVariants(dto.variants);
 
   const reviewsMapped = Array.isArray(dto.reviews)
     ? dto.reviews.map(mapProductDetailReviewDto)
@@ -542,7 +537,7 @@ export function mapProductDetailDto(dto: any): Product {
     shippingLabel: dto.shipping_label || (dto.feature_icons?.[0]?.name ? dto.feature_icons[0].name : ''),
     slug: dto.slug,
     title: dto.name,
-    sizes: variantsMapped.map((v: any) => ({ name: v.name, hasStock: v.hasStock })),
+    sizes: variantsMapped.map((v) => ({ name: v.name, label: v.label, hasStock: v.hasStock })),
     hasStock: dto.is_stock ?? true,
     images: imagesList,
     largeImages: largeImagesList,
