@@ -678,19 +678,31 @@ describe('insider tracker', () => {
     expect(insiderUser.logout).toHaveBeenCalledTimes(1);
   });
 
-  it.each([true, false])(
-    'writes the WhatsApp choice (%s) as an attribute without touching identifiers',
-    (optin) => {
-      const { tracker, insiderUser } = createSdkHarness();
+  it.each([
+    { email: true, sms: false, whatsapp: true },
+    { email: false, sms: true, whatsapp: false },
+  ])('writes each notification choice to its own attribute (%o)', (optins) => {
+    const { tracker, insiderUser } = createSdkHarness();
 
-      tracker.setWhatsappOptin(optin);
+    tracker.setNotificationOptins(optins);
 
-      expect(insiderUser.setWhatsappOptin).toHaveBeenCalledWith(optin);
-      expect(insiderUser.login).not.toHaveBeenCalled();
-      expect(insiderUser.setEmail).not.toHaveBeenCalled();
-      expect(insiderUser.setPhoneNumber).not.toHaveBeenCalled();
-    },
-  );
+    expect(insiderUser.setEmailOptin).toHaveBeenCalledWith(optins.email);
+    expect(insiderUser.setSMSOptin).toHaveBeenCalledWith(optins.sms);
+    expect(insiderUser.setWhatsappOptin).toHaveBeenCalledWith(optins.whatsapp);
+    expect(insiderUser.login).not.toHaveBeenCalled();
+    expect(insiderUser.setEmail).not.toHaveBeenCalled();
+    expect(insiderUser.setPhoneNumber).not.toHaveBeenCalled();
+  });
+
+  it('does not write a WhatsApp choice the backend does not know', () => {
+    const { tracker, insiderUser } = createSdkHarness();
+
+    tracker.setNotificationOptins({ email: true, sms: true, whatsapp: null });
+
+    expect(insiderUser.setEmailOptin).toHaveBeenCalledWith(true);
+    expect(insiderUser.setSMSOptin).toHaveBeenCalledWith(true);
+    expect(insiderUser.setWhatsappOptin).not.toHaveBeenCalled();
+  });
 
   /**
    * Smart Recommender: sepete ekleme ve satın alma istatistikleri, aynı oturumda

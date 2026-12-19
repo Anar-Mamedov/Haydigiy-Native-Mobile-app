@@ -48,6 +48,16 @@ export interface ReviewSubmittedInput {
  */
 export type InsiderLoginMethod = 'password' | 'otp' | 'register';
 
+/**
+ * Duyuru Tercihlerim'deki kampanya izinleri. `whatsapp` `null` ise backend o tercihi
+ * tanımıyordur; bilinmeyen izin Insider'a yazılmaz.
+ */
+export interface InsiderNotificationOptins {
+  email: boolean;
+  sms: boolean;
+  whatsapp: boolean | null;
+}
+
 /** `user` = kullanıcının kendi çıkışı, `session_expired` = oturumun süresinin dolması. */
 export type InsiderLogoutReason = 'user' | 'session_expired';
 
@@ -123,10 +133,10 @@ export interface InsiderTracker {
    */
   markIdentityChangeIfNeeded(previous: User | null, next: User): void;
   /**
-   * Duyuru Tercihlerim'de kaydedilen WhatsApp iznini aktif Insider profiline
+   * Duyuru Tercihlerim'deki izinleri aktif Insider profiline `email_optin`, `sms_optin` ve
    * `whatsapp_optin` olarak yazar. Attribute'tur; identifier'lara dokunmaz.
    */
-  setWhatsappOptin(optin: boolean): void;
+  setNotificationOptins(optins: InsiderNotificationOptins): void;
   /**
    * Dil/locale attribute'unu oturum durumundan bağımsız tanımlar. Smart Recommender
    * ön koşulu olduğu için misafir ziyaretçilerde de tanımlı olmalı.
@@ -488,9 +498,13 @@ export function createInsiderTracker(
       }
     },
 
-    setWhatsappOptin(optin) {
-      run('WhatsApp izni güncelleme', (activeSdk) => {
-        activeSdk.getCurrentUser()?.setWhatsappOptin(optin);
+    setNotificationOptins({ email, sms, whatsapp }) {
+      run('bildirim izinleri güncelleme', (activeSdk) => {
+        const currentUser = activeSdk.getCurrentUser();
+        if (!currentUser) return;
+        currentUser.setEmailOptin(email);
+        currentUser.setSMSOptin(sms);
+        if (whatsapp !== null) currentUser.setWhatsappOptin(whatsapp);
       });
     },
 
