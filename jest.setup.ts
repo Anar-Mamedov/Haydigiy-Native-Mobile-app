@@ -133,6 +133,13 @@ jest.mock('react-native-keyboard-controller', () => {
 jest.mock('react-native-reanimated', () => {
   const React = require('react');
   const { ScrollView, View } = require('react-native');
+  /** Zincirlenebilir giriş animasyonu; testler hangisinin verildiğini `name` ile okur. */
+  const mockEnteringAnimation = (name: string) => {
+    const animation: Record<string, unknown> = { name };
+    animation.duration = () => animation;
+    animation.easing = () => animation;
+    return animation;
+  };
 
   return {
     __esModule: true,
@@ -143,9 +150,12 @@ jest.mock('react-native-reanimated', () => {
       View,
     },
     Easing: {
+      bezier: () => (value: number) => value,
       cubic: (value: number) => value,
       out: (easing: unknown) => easing,
     },
+    SlideInLeft: mockEnteringAnimation('SlideInLeft'),
+    SlideInRight: mockEnteringAnimation('SlideInRight'),
     runOnJS: (callback: (...args: unknown[]) => void) => callback,
     scrollTo: jest.fn(),
     useAnimatedRef: () => React.useRef(null),

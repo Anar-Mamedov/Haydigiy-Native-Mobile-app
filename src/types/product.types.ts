@@ -87,7 +87,7 @@ export type QuickFilterValue = {
 /**
  * Curated per-category filter shortcut group (`/quick-filter/{categoryId}`),
  * e.g. "Yaka Tipi" with its values. Value ids are property ids and toggle the
- * same `property_ids` list as the full filter sheet.
+ * same `property_ids` list as the full-screen filter.
  */
 export type QuickFilterGroup = {
   id: number;

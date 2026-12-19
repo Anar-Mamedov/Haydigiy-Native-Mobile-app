@@ -402,12 +402,11 @@ describe('ProductListScreen', () => {
     expect(screen.getByText('En çok favoriye eklenenler')).toBeTruthy();
   });
 
-  it('opens filter sheet when filter button is pressed', () => {
+  it('opens the full-screen filter when filter button is pressed', () => {
     renderWithTamagui(<ProductListScreen slug="elbise" categoryId={40} />);
 
     fireEvent.press(screen.getAllByText('Filtrele')[0]);
 
-    // Check if Filter Sheet elements render
     expect(screen.getAllByText('Filtrele').length).toBeGreaterThan(1);
     expect(screen.getByText('Kategoriler')).toBeTruthy();
     expect(screen.getByText('Fiyat Aralığı')).toBeTruthy();
@@ -459,14 +458,17 @@ describe('ProductListScreen', () => {
     expect(screen.getByLabelText('Kadın Alt Giyim kategori filtresi').props.accessibilityState.checked).toBe(true);
   });
 
-  it('expands filter sections inside the filter sheet', () => {
+  it('fetches the filtered list only after Onayla in the full-screen filter', () => {
     renderWithTamagui(<ProductListScreen slug="elbise" categoryId={40} />);
 
     fireEvent.press(screen.getAllByText('Filtrele')[0]);
     fireEvent.press(screen.getByLabelText('Beden filtresini aç'));
+    fireEvent.press(screen.getByLabelText('S beden filtresi'));
+    expect(useInfiniteSearchProductsQuery).not.toHaveBeenCalledWith(expect.objectContaining({ variants: '10' }));
 
-    expect(screen.getByPlaceholderText('Beden Ara')).toBeTruthy();
-    expect(screen.getAllByText('S').length).toBeGreaterThan(0);
+    fireEvent.press(screen.getByText('Onayla'));
+    expect(useInfiniteSearchProductsQuery).toHaveBeenLastCalledWith(expect.objectContaining({ c: 40, variants: '10' }));
+    expect(screen.queryByTestId('filter-modal-section')).toBeNull();
   });
 
   it('opens the matching list when quick-filter pills are pressed', () => {
@@ -582,13 +584,13 @@ describe('ProductListScreen', () => {
       expect(lastQueryFilters().has_combination_product).toBeUndefined();
     });
 
-    it('applies a special filter from the Ürün Tipi section of the filter sheet', () => {
+    it('applies a special filter from its switch in the full-screen filter', () => {
       mockSpecialFilterOffer({ hasCombinationProduct: true, hasOpportunityPackage: true });
       renderWithTamagui(<ProductListScreen slug="elbise" categoryId={40} />);
 
       fireEvent.press(screen.getAllByText('Filtrele')[0]);
-      fireEvent.press(screen.getByLabelText('Ürün Tipi filtresini aç'));
-      fireEvent.press(screen.getByRole('checkbox', { name: 'Fırsat Ürünleri' }));
+      fireEvent.press(screen.getByRole('switch', { name: 'Fırsat Ürünleri' }));
+      fireEvent.press(screen.getByText('Onayla'));
 
       expect(lastQueryFilters()).toEqual(expect.objectContaining({ has_opportunity_package: '1' }));
     });

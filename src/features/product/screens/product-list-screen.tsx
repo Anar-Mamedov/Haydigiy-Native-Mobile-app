@@ -24,7 +24,7 @@ import {
 import { BRAND_COLOR } from '@/lib/theme/colors';
 import { Product, ProductSubcategory } from '@/types/product.types';
 import { SortSheet } from '../components/sort-sheet';
-import { FilterSheet, FilterShortcutSection } from '../components/filter-sheet';
+import { FilterModal } from '../components/filters/filter-modal';
 import { ColorVariantsSheet } from '../components/color-variants-sheet';
 import { QuickFilterDropdown } from '../components/quick-filter-dropdown';
 import { PRODUCT_FILTER_BAR_HEIGHT, ProductFilterBar } from '../components/product-filter-bar';
@@ -35,6 +35,7 @@ import { BEST_LISTING_TABS_HEIGHT, BestListingTabs } from '../components/best-li
 import { buildBestListingRoute, buildProductListingContext, type BestListingValue } from '../utils/best-listing';
 import { resolveColorVariantTarget } from '../utils/color-variant-route';
 import { buildProductDetailRoute } from '../utils/product-detail-route';
+import type { FilterSectionKey } from '../utils/filter-sections';
 import { ProductListingFilters } from '../utils/listing-deep-link-params';
 import { buildListingWebLocation } from '../utils/listing-web-location';
 import { getSpecialProductFilters } from '../utils/special-product-filters';
@@ -90,7 +91,7 @@ export function ProductListScreen({
   // Overlay sheets open/close state
   const [isSortOpen, setIsSortOpen] = useState(false);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const [quickFilterSection, setQuickFilterSection] = useState<FilterShortcutSection | null>(null);
+  const [quickFilterSection, setQuickFilterSection] = useState<FilterSectionKey | null>(null);
 
   // Active Color Selection state
   const [activeColorProduct, setActiveColorProduct] = useState<Product | null>(null);
@@ -208,7 +209,7 @@ export function ProductListScreen({
     router.push(`/kategori/${subcategory.slug}?c=${subcategory.id}` as any);
   };
 
-  const handleToggleQuickFilter = (section: FilterShortcutSection) => {
+  const handleToggleQuickFilter = (section: FilterSectionKey) => {
     setIsFilterOpen(false);
     setIsSortOpen(false);
     setQuickFilterSection((currentSection) => (currentSection === section ? null : section));
@@ -415,13 +416,13 @@ export function ProductListScreen({
         onSelect={setSorting}
       />
 
-      {/* Filtering Sheet */}
-      <FilterSheet
-        open={isFilterOpen}
-        onOpenChange={setIsFilterOpen}
-        availableFilters={availableFilters}
+      {/* Full-screen filters */}
+      <FilterModal
         activeFilters={filterValues}
+        availableFilters={availableFilters}
         onApply={listingFilters.applyFilters}
+        onOpenChange={setIsFilterOpen}
+        open={isFilterOpen}
       />
 
       {/* Color Variants Sheet */}
