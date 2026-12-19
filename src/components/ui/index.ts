@@ -19,6 +19,7 @@ export * from '@/components/ui/deferred-mount';
 export * from '@/components/ui/discount-rate-badge';
 export * from '@/components/ui/empty-state';
 export * from '@/components/ui/filter-checkbox';
+export * from '@/components/ui/full-screen-modal';
 export * from '@/components/ui/header-back-button';
 export * from '@/components/ui/horizontal-rail';
 export * from '@/components/ui/icon-button';
