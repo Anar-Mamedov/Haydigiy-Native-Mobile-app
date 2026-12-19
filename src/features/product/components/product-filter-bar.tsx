@@ -3,9 +3,10 @@ import { XStack, YStack } from 'tamagui';
 import { ArrowUpDown, BadgePercent, SlidersHorizontal, Sparkles } from '@/components/ui/icons';
 import { QuickFilterGroup } from '@/types/product.types';
 import type { SizeShortcutFilter } from '../hooks/use-size-shortcut-filter';
+import type { FilterSectionKey } from '../utils/filter-sections';
+import { parseIdList } from '../utils/listing-filter-values';
 import type { SpecialProductFilter, SpecialProductFilterKey } from '../utils/special-product-filters';
 import { FILTER_PILL_TOUCH_HEIGHT, FilterPill } from './filter-pill';
-import { FilterShortcutSection } from './filter-sheet';
 
 interface ProductFilterBarProps {
   activeFiltersCount: number;
@@ -15,7 +16,7 @@ interface ProductFilterBarProps {
   hideShortcuts?: boolean;
   /** Varsayılan sıralama dışında bir seçim yapıldıysa Sırala çipi vurgulanır. */
   isSortActive: boolean;
-  openSection: FilterShortcutSection | null;
+  openSection: FilterSectionKey | null;
   priceRange: string | undefined;
   productCategories: string | undefined;
   propertyIds: string | undefined;
@@ -27,7 +28,7 @@ interface ProductFilterBarProps {
   variants: string | undefined;
   onFilterPress: () => void;
   onSortPress: () => void;
-  onToggleQuickFilter: (section: FilterShortcutSection) => void;
+  onToggleQuickFilter: (section: FilterSectionKey) => void;
   onToggleSpecialFilter?: (key: SpecialProductFilterKey) => void;
 }
 
@@ -41,15 +42,6 @@ const BAR_VERTICAL_PADDING = 2;
 
 /** Çubuğun toplam yüksekliği; açılan dropdown'ı hizalamak için dışarıya verilir. */
 export const PRODUCT_FILTER_BAR_HEIGHT = FILTER_PILL_TOUCH_HEIGHT + BAR_VERTICAL_PADDING * 2 + 1;
-
-function parsePropertyIds(value: string | undefined): number[] {
-  return value
-    ? value
-        .split(',')
-        .map((id) => Number.parseInt(id, 10))
-        .filter(Boolean)
-    : [];
-}
 
 /**
  * Sıralama, filtre ve hızlı filtre kısayollarını tek bir yatay çubukta toplar.
@@ -75,7 +67,7 @@ export function ProductFilterBar({
   onToggleQuickFilter,
   onToggleSpecialFilter,
 }: ProductFilterBarProps) {
-  const selectedPropertyIds = parsePropertyIds(propertyIds);
+  const selectedPropertyIds = parseIdList(propertyIds);
 
   return (
     <YStack
