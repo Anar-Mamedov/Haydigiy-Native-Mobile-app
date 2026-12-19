@@ -469,7 +469,7 @@ describe('ProductListScreen', () => {
     expect(screen.getAllByText('S').length).toBeGreaterThan(0);
   });
 
-  it('opens filter sheet at specific section when quick-filter pills are pressed', () => {
+  it('opens the matching list when quick-filter pills are pressed', () => {
     renderWithTamagui(<ProductListScreen slug="elbise" categoryId={40} />);
 
     // Press Renk pill
@@ -489,13 +489,30 @@ describe('ProductListScreen', () => {
     expect(screen.queryByPlaceholderText('Renk Ara')).toBeNull();
   });
 
-  it('closes the quick filter dropdown from its Uygula button', () => {
+  it('applies the quick filter dropdown with Onayla and closes it', () => {
     renderWithTamagui(<ProductListScreen slug="elbise" categoryId={40} />);
 
     fireEvent.press(screen.getAllByText('Renk')[0]);
-    fireEvent.press(screen.getByText('Uygula'));
+    fireEvent.press(screen.getByLabelText('Kırmızı renk filtresi'));
+    expect(useInfiniteSearchProductsQuery).not.toHaveBeenCalledWith(expect.objectContaining({ colors: '1' }));
 
+    fireEvent.press(screen.getByText('Onayla'));
+    expect(useInfiniteSearchProductsQuery).toHaveBeenLastCalledWith(expect.objectContaining({ colors: '1' }));
     expect(screen.queryByPlaceholderText('Renk Ara')).toBeNull();
+  });
+
+  // Kısayol bedeni hemen uygular; açık kalan listedeki taslak onu Onayla'da eski bedenle ezerdi.
+  it('closes the open quick filter list when a size shortcut is applied', () => {
+    renderWithTamagui(<ProductListScreen slug="beden-indirimli-urunler" categoryId={266} />);
+
+    fireEvent.press(screen.getAllByText('Beden')[0]);
+    fireEvent.press(screen.getByLabelText('M beden filtresi'));
+    fireEvent.press(screen.getByText('S Beden'));
+
+    expect(screen.queryByTestId('quick-filter-panel')).toBeNull();
+    expect(useInfiniteSearchProductsQuery).toHaveBeenLastCalledWith(
+      expect.objectContaining({ variants: '256,234,31' }),
+    );
   });
 
   describe('popularity lists (best)', () => {

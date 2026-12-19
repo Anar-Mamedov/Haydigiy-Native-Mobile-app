@@ -177,7 +177,11 @@ export function ProductListScreen({
   const sizeShortcuts = useSizeShortcutFilter(
     categoryId ?? categoryDetails?.id,
     filterValues.variants,
-    listingFilters.setVariants,
+    (variants) => {
+      // Beden kısayolu hemen uygular; açık listedeki taslak onu Onayla'da eski bedenle ezmesin.
+      setQuickFilterSection(null);
+      listingFilters.setVariants(variants);
+    },
   );
 
   // Kaldırılan ya da panelden yönlendirilen kategori: SEO kuralı varsa yeni
@@ -292,7 +296,7 @@ export function ProductListScreen({
       <QuickFilterDropdown
         activeFilters={filterValues}
         availableFilters={availableFilters}
-        onChange={listingFilters.applyPartialFilters}
+        onApply={listingFilters.applyFilters}
         onClose={() => setQuickFilterSection(null)}
         quickFilterGroups={quickFilterGroups}
         section={quickFilterSection}
