@@ -8,6 +8,7 @@ import { APP_FONTS } from '@/lib/theme/app-fonts';
 import { IncomingLinkHandler } from '@/components/navigation/incoming-link-handler';
 import { InsiderIdentitySync } from '@/features/insider/components/insider-identity-sync';
 import { InsiderIntegration } from '@/features/insider/components/insider-integration';
+import { InsiderNotificationOptinSync } from '@/features/insider/components/insider-notification-optin-sync';
 import { OtaUpdateWatcher } from '@/components/ota-update-watcher';
 import { AnalyticsIntegration } from '@/features/analytics/components/analytics-integration';
 import { AppUpdateProvider } from '@/features/app-update/components/app-update-provider';
@@ -62,6 +63,8 @@ export default function RootLayout() {
           <InsiderIntegration />
           {/* Kalıcı oturumu SDK başlatıldıktan sonra yeniden tanıtır. */}
           <InsiderIdentitySync />
+          {/* İzinler tanıtılmış profile yazılır; kimlikten sonra gelmeli. */}
+          <InsiderNotificationOptinSync />
           {/* Rota ölçümü + kimlik bağlama. İzin kapısı dispatcher'ın içindedir. */}
           <AnalyticsIntegration />
           {/* KVKK aydınlatması diğer istemlerin önünde cevaplanmalı. */}
