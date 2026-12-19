@@ -1,4 +1,5 @@
 import { Alert } from 'react-native';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { renderWithTamagui } from '@/test/render-with-tamagui';
 import { useAuthStore } from '@/features/auth/store/use-auth-store';
@@ -7,6 +8,7 @@ import {
   getAnnouncementPreferencesDto,
   updateAnnouncementPreferencesDto,
 } from '@/services/announcement-preferences.service';
+import { announcementPreferenceKeys } from '../api/announcement-preferences.keys';
 import { AnnouncementPreferencesScreen } from './announcement-preferences-screen';
 
 const mockReplace = jest.fn();
@@ -156,6 +158,29 @@ describe('AnnouncementPreferencesScreen', () => {
       }),
     );
     expect(switchState('WhatsApp')).toBe(true);
+  });
+
+  // Açılıştaki Insider senkronu önbelleği doldurur; izin sonradan webden değişmişse eski seçim
+  // gösterilip diğer kanallarla birlikte geri kaydedilmemeli (HMA-88).
+  it('waits for the current values instead of editing cached ones', async () => {
+    const queryClient = new QueryClient();
+    queryClient.setQueryData(announcementPreferenceKeys.session('8'), {
+      email: true,
+      sms: false,
+      phone: false,
+      whatsapp: null,
+    });
+    mockGet.mockResolvedValue({ notify_email: false, notify_sms: false, notify_call: false });
+    renderWithTamagui(
+      <QueryClientProvider client={queryClient}>
+        <AnnouncementPreferencesScreen />
+      </QueryClientProvider>,
+    );
+
+    expect(screen.getByTestId('announcement-preferences-loading')).toBeTruthy();
+    await screen.findByText('E-mail');
+    expect(switchState('E-mail')).toBe(false);
+    queryClient.clear();
   });
 
   it('asks guests to sign in', () => {

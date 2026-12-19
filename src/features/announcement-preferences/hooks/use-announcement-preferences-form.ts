@@ -42,7 +42,9 @@ export function useAnnouncementPreferencesForm(enabled: boolean) {
   return {
     isDirty: draft !== null && !sameChoices(draft, saved),
     isError: query.isError,
-    isLoading: query.isPending,
+    // Önbellek açılıştaki Insider senkronundan dolu olabilir. Kaydetme bütün kanalları birlikte
+    // gönderdiği için form ancak bu açılışta okunan değerle düzenlenir.
+    isLoading: query.isPending || !query.isFetchedAfterMount,
     isSaving: mutation.isPending,
     refetch: query.refetch,
     save,

@@ -14,7 +14,12 @@ export function useAnnouncementPreferencesSessionKey() {
   };
 }
 
-/** Kayıtlı duyuru tercihleri (`GET /auth/preferences`). */
+/**
+ * Kayıtlı duyuru tercihleri (`GET /auth/preferences`).
+ *
+ * İzin başka bir cihazdan ya da webden değişmiş olabilir; bu yüzden önbellekteki değer
+ * hep bayat sayılır ve her kullanım (açılış, giriş, ekran) backend'den yeniden okur.
+ */
 export function useAnnouncementPreferencesQuery(enabled = true) {
   const { userId, queryKey } = useAnnouncementPreferencesSessionKey();
 
@@ -22,5 +27,6 @@ export function useAnnouncementPreferencesQuery(enabled = true) {
     queryKey,
     enabled: enabled && userId !== null,
     queryFn: async () => mapAnnouncementPreferences(await getAnnouncementPreferencesDto()),
+    staleTime: 0,
   });
 }
