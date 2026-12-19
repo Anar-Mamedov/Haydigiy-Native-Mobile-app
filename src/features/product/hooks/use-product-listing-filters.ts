@@ -1,37 +1,7 @@
 import { useState } from 'react';
 import type { ProductListingFilters } from '../utils/listing-deep-link-params';
-import type { SpecialFilterValues, SpecialProductFilterKey } from '../utils/special-product-filters';
-
-/**
- * Liste ekranındaki filtre seçimleri, API alan adlarıyla. Filtre sheet'i, hızlı
- * filtre dropdown'ı ve filtre çubuğu aynı nesneyi okur ve günceller.
- */
-export type ListingFilterValues = SpecialFilterValues & {
-  colors?: string;
-  variants?: string;
-  price_range?: string;
-  min_price?: string;
-  max_price?: string;
-  property_ids?: string;
-  product_categories?: string;
-};
-
-function countIds(value: string | undefined): number {
-  return value ? value.split(',').length : 0;
-}
-
-/** "Filtrele" çipinin rozeti: seçili değer sayısı (fiyat aralığı ve özel filtreler birer sayılır). */
-export function countActiveListingFilters(values: ListingFilterValues): number {
-  return (
-    countIds(values.colors) +
-    countIds(values.variants) +
-    countIds(values.property_ids) +
-    countIds(values.product_categories) +
-    (values.price_range ? 1 : 0) +
-    (values.has_combination_product ? 1 : 0) +
-    (values.has_opportunity_package ? 1 : 0)
-  );
-}
+import { countActiveListingFilters, type ListingFilterValues } from '../utils/listing-filter-values';
+import type { SpecialProductFilterKey } from '../utils/special-product-filters';
 
 /** Derin bağlantıdaki seçimler ekranın ilk durumudur; sonrası kullanıcının seçimleridir. */
 function toInitialValues(initialFilters: ProductListingFilters | undefined): ListingFilterValues {
@@ -53,11 +23,8 @@ export function useProductListingFilters(initialFilters?: ProductListingFilters)
   const [sorting, setSorting] = useState(initialFilters?.sorting ?? '');
   const [values, setValues] = useState<ListingFilterValues>(() => toInitialValues(initialFilters));
 
-  /** Sheet tüm seçimleri birlikte gönderir; verilmeyen alan temizlenir. */
+  /** Filtre panelleri onaylanan taslağı bütün olarak gönderir; verilmeyen alan temizlenir. */
   const applyFilters = (next: ListingFilterValues) => setValues({ ...next });
-  /** Dropdown yalnızca değişen alanları gönderir; diğerleri korunur. */
-  const applyPartialFilters = (partial: ListingFilterValues) =>
-    setValues((current) => ({ ...current, ...partial }));
   const resetFilters = () => setValues({});
   const setVariants = (variants: string | undefined) => setValues((current) => ({ ...current, variants }));
   const toggleSpecialFilter = (key: SpecialProductFilterKey) =>
@@ -69,7 +36,6 @@ export function useProductListingFilters(initialFilters?: ProductListingFilters)
     values,
     activeFiltersCount: countActiveListingFilters(values),
     applyFilters,
-    applyPartialFilters,
     resetFilters,
     setVariants,
     toggleSpecialFilter,
