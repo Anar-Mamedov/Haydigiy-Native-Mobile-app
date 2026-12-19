@@ -21,7 +21,8 @@ export interface AppRadioGroupProps {
   testID?: string;
 }
 
-function RadioDot({ selected }: { selected: boolean }) {
+/** Tek seçim satırlarının yuvarlak göstergesi; yalnız görsel, rol ve durum satırdadır. */
+export function RadioDot({ selected }: { selected: boolean }) {
   return (
     <YStack
       alignItems="center"
