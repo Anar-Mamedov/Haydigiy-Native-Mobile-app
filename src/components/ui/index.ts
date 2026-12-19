@@ -48,6 +48,7 @@ export * from '@/components/ui/star-rating-input';
 export * from '@/components/ui/theme-toggle';
 export * from '@/components/ui/use-fit-sheet-max-height';
 export * from '@/components/ui/use-image-aspect-ratio';
+export * from '@/components/ui/use-max-height-above-keyboard';
 export * from '@/components/ui/whatsapp-icon';
 export * from '@/components/ui/app-header';
 export * from '@/components/ui/sheet-swipe-close-area';
