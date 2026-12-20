@@ -1,6 +1,7 @@
 import { PropsWithChildren } from 'react';
 import { act, renderHook } from '@testing-library/react-native';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { createTestQueryClient } from '@/test/create-test-query-client';
 import { useCancelReturnRequest } from './use-cancel-return-request';
 import { OrderDetail } from '@/types/order.types';
 
@@ -18,7 +19,7 @@ jest.mock('@/services/hepsijet.service', () => ({
 }));
 
 function wrapper({ children }: PropsWithChildren) {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const queryClient = createTestQueryClient();
   return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
 }
 
