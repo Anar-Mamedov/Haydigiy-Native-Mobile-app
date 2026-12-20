@@ -1,5 +1,6 @@
 import { createElement, ReactNode } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { createTestQueryClient } from '@/test/create-test-query-client';
 import { renderHook, waitFor } from '@testing-library/react-native';
 import { useReorderMutation } from './order-reorder.mutations';
 import { cartKeys } from '@/features/cart/api/cart.keys';
@@ -14,9 +15,7 @@ const reorderOrderDto = orderService.reorderOrderDto as jest.MockedFunction<
 >;
 
 function setup() {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  });
+  const queryClient = createTestQueryClient();
   const invalidateQueries = jest.spyOn(queryClient, 'invalidateQueries');
   const wrapper = ({ children }: { children: ReactNode }) =>
     createElement(QueryClientProvider, { client: queryClient }, children);

@@ -1,5 +1,6 @@
 import { createElement } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { createTestQueryClient } from '@/test/create-test-query-client';
 import { renderHook, waitFor } from '@testing-library/react-native';
 import { useSubmitReviewMutation } from './review.mutations';
 import { insiderTracker } from '@/features/insider/services/insider-tracker';
@@ -28,9 +29,7 @@ const payload = {
 };
 
 function wrapper({ children }: { children: React.ReactNode }) {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  });
+  const queryClient = createTestQueryClient();
   return createElement(QueryClientProvider, { client: queryClient }, children);
 }
 
