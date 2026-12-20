@@ -1,5 +1,6 @@
 import { createElement } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { createTestQueryClient } from '@/test/create-test-query-client';
 import { renderHook, waitFor } from '@testing-library/react-native';
 import {
   useAddBundleToCartMutation,
@@ -96,9 +97,7 @@ function makeBundleItem(bundleGroupId: string, productId = '97045'): CartLineIte
 }
 
 function wrapper({ children }: { children: React.ReactNode }) {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  });
+  const queryClient = createTestQueryClient();
   return createElement(QueryClientProvider, { client: queryClient }, children);
 }
 
@@ -123,9 +122,7 @@ function makeLine(cartItemId: string, overrides: Partial<CartLineItem> = {}): Ca
 
 /** İstemciyi dışarı açan sarmalayıcı; invalidation'ı doğrulamak için. */
 function createClientWrapper() {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  });
+  const queryClient = createTestQueryClient();
   const clientWrapper = ({ children }: { children: React.ReactNode }) =>
     createElement(QueryClientProvider, { client: queryClient }, children);
   return { queryClient, clientWrapper };
