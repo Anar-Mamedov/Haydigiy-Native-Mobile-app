@@ -5,11 +5,9 @@ import {
   openWhatsapp,
 } from './whatsapp';
 
-jest.mock('react-native', () => ({
-  Linking: { openURL: jest.fn() },
-}));
-
-const openURL = Linking.openURL as jest.Mock;
+// `react-native`'in tamamı taklit edilmez: Jest dosyayı kapatırken Expo'nun tembel global'lerini
+// yükler, eksik taklit orada hata verip çıkış kodunu 1 yapar.
+const openURL = jest.spyOn(Linking, 'openURL');
 
 beforeEach(() => {
   openURL.mockReset();
