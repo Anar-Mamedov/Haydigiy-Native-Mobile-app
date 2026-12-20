@@ -1,3 +1,5 @@
+import { installAnimationFrameGuard } from './src/test/animation-frame-guard';
+
 const mockMmkvStore = new Map<string, string>();
 const mockSecureStore = new Map<string, string>();
 const mockAsyncStorageStore = new Map<string, string>();
@@ -183,3 +185,5 @@ jest.mock('react-native-safe-area-context', () => ({
   SafeAreaProvider: ({ children }: any) => children,
   SafeAreaView: ({ children }: any) => children,
 }));
+
+afterAll(installAnimationFrameGuard());
