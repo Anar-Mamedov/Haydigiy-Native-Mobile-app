@@ -1,5 +1,6 @@
 import { Alert } from 'react-native';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { createTestQueryClient } from '@/test/create-test-query-client';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { renderWithTamagui } from '@/test/render-with-tamagui';
 import { useAuthStore } from '@/features/auth/store/use-auth-store';
@@ -163,7 +164,7 @@ describe('AnnouncementPreferencesScreen', () => {
   // Açılıştaki Insider senkronu önbelleği doldurur; izin sonradan webden değişmişse eski seçim
   // gösterilip diğer kanallarla birlikte geri kaydedilmemeli (HMA-88).
   it('waits for the current values instead of editing cached ones', async () => {
-    const queryClient = new QueryClient();
+    const queryClient = createTestQueryClient();
     queryClient.setQueryData(announcementPreferenceKeys.session('8'), {
       email: true,
       sms: false,
