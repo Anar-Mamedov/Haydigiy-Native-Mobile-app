@@ -186,4 +186,19 @@ jest.mock('react-native-safe-area-context', () => ({
   SafeAreaView: ({ children }: any) => children,
 }));
 
+// Ekran testleri gerçek analitik kuyruğuna yazmasın: kuyruk 5 saniye sonra ağa gönderiyor, yani test
+// dosyası kapandıktan sonra çalışıp Jest'in çıkış kodunu 1 yapıyor. Kuyruğun kendisi
+// `first-party.sink.test.ts` içinde `createFirstPartySink` ile sınanıyor.
+jest.mock('@/features/analytics/services/first-party.sink', () => ({
+  ...jest.requireActual('@/features/analytics/services/first-party.sink'),
+  firstPartySink: {
+    consentCategory: 'none',
+    flush: jest.fn(async () => undefined),
+    id: 'first-party',
+    isEnabled: () => true,
+    reset: jest.fn(),
+    track: jest.fn(),
+  },
+}));
+
 afterAll(installAnimationFrameGuard());
