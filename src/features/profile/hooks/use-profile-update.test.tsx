@@ -1,5 +1,6 @@
 import { createElement, type PropsWithChildren } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { createTestQueryClient } from '@/test/create-test-query-client';
 import { act, renderHook } from '@testing-library/react-native';
 import * as userService from '@/services/user.service';
 import type { UpdateProfilePayloadDto } from '@/services/user.service';
@@ -21,9 +22,7 @@ function apiError(status: number, data: Record<string, unknown>) {
 }
 
 function wrapper({ children }: PropsWithChildren) {
-  const queryClient = new QueryClient({
-    defaultOptions: { mutations: { retry: false }, queries: { retry: false } },
-  });
+  const queryClient = createTestQueryClient();
 
   return createElement(QueryClientProvider, { client: queryClient }, children);
 }

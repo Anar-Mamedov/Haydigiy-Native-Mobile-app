@@ -1,5 +1,6 @@
 import { createElement, type PropsWithChildren } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { createTestQueryClient } from '@/test/create-test-query-client';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { useAccountDeletion } from './use-account-deletion';
 import * as authService from '@/services/auth.service';
@@ -25,9 +26,7 @@ const deactivateAccountApi = authService.deactivateAccountApi as jest.MockedFunc
 >;
 
 function wrapper({ children }: PropsWithChildren) {
-  const queryClient = new QueryClient({
-    defaultOptions: { mutations: { retry: false }, queries: { retry: false } },
-  });
+  const queryClient = createTestQueryClient();
 
   return createElement(QueryClientProvider, { client: queryClient }, children);
 }
