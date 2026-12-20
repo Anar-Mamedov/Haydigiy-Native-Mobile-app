@@ -1,6 +1,7 @@
 import { createElement, type ReactNode } from 'react';
 import { Alert } from 'react-native';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { createTestQueryClient } from '@/test/create-test-query-client';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { getProductDetailBySlug } from '@/services/product.service';
 import { ShowcaseProduct } from '../api/product-showcase.mapper';
@@ -56,7 +57,7 @@ function makeDetail(overrides: Record<string, unknown> = {}) {
 }
 
 function wrapper({ children }: { children: ReactNode }) {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const queryClient = createTestQueryClient();
   return createElement(QueryClientProvider, { client: queryClient }, children);
 }
 

@@ -1,6 +1,7 @@
 import { PropsWithChildren } from 'react';
 import { renderHook } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { createTestQueryClient } from '@/test/create-test-query-client';
 import { productKeys } from '../api/product.keys';
 import { Product, ProductColorOption } from '@/types/product.types';
 import { findPreviewColorOptions, usePreviewColorOptions } from './use-preview-color-options';
@@ -36,7 +37,7 @@ function seedList(queryClient: QueryClient, products: Product[]) {
 
 describe('findPreviewColorOptions', () => {
   it('uses the colours of the list card the product was opened from, like the web initialProduct', () => {
-    const queryClient = new QueryClient();
+    const queryClient = createTestQueryClient();
     seedList(queryClient, [makeProduct({ id: '99', slug: 'baska-urun' }), makeProduct({ otherColors: [BLACK, RED] })]);
 
     expect(findPreviewColorOptions(queryClient, 'elbise-siyah')).toEqual([BLACK, RED]);
@@ -44,14 +45,14 @@ describe('findPreviewColorOptions', () => {
   });
 
   it('reuses the open sibling colour detail when switching colours', () => {
-    const queryClient = new QueryClient();
+    const queryClient = createTestQueryClient();
     queryClient.setQueryData(productKeys.detail('elbise-siyah'), makeProduct({ otherColors: [BLACK, RED] }));
 
     expect(findPreviewColorOptions(queryClient, 'elbise-kirmizi')).toEqual([BLACK, RED]);
   });
 
   it('ignores a list card without colours and falls back to the sibling detail', () => {
-    const queryClient = new QueryClient();
+    const queryClient = createTestQueryClient();
     seedList(queryClient, [makeProduct({ id: '12', otherColors: [], slug: 'elbise-kirmizi' })]);
     queryClient.setQueryData(productKeys.detail('elbise-siyah'), makeProduct({ otherColors: [BLACK, RED] }));
 
@@ -59,7 +60,7 @@ describe('findPreviewColorOptions', () => {
   });
 
   it('returns nothing when the cache does not know the product', () => {
-    const queryClient = new QueryClient();
+    const queryClient = createTestQueryClient();
     seedList(queryClient, [makeProduct({ otherColors: [BLACK, RED] })]);
     queryClient.setQueryData(productKeys.detailReviews('elbise-kirmizi'), { reviews: [] });
 
@@ -77,14 +78,14 @@ describe('usePreviewColorOptions', () => {
   }
 
   it('reads the cached colours while the full detail is loading', () => {
-    const queryClient = new QueryClient();
+    const queryClient = createTestQueryClient();
     seedList(queryClient, [makeProduct({ otherColors: [BLACK, RED] })]);
 
     expect(renderWithClient(queryClient, 'elbise-siyah', true).result.current).toEqual([BLACK, RED]);
   });
 
   it('stays empty once the full detail is in charge', () => {
-    const queryClient = new QueryClient();
+    const queryClient = createTestQueryClient();
     seedList(queryClient, [makeProduct({ otherColors: [BLACK, RED] })]);
 
     expect(renderWithClient(queryClient, 'elbise-siyah', false).result.current).toBeUndefined();
