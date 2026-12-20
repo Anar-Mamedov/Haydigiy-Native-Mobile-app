@@ -2,9 +2,10 @@ import { PropsWithChildren, ReactElement } from 'react';
 import { render } from '@testing-library/react-native';
 import { defaultConfig } from '@tamagui/config/v5';
 import { createTamagui, TamaguiProvider, Theme } from 'tamagui';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { APP_DARK_THEME_COLORS, APP_LIGHT_THEME_COLORS } from '@/lib/theme/app-theme-colors';
 import { APP_DEFAULT_PROPS } from '@/lib/theme/default-props';
+import { createTestQueryClient } from './create-test-query-client';
 
 const testConfig = createTamagui({
   ...defaultConfig,
@@ -30,9 +31,7 @@ function makeWrapper(themeName: ThemeName) {
   return function Wrapper({ children }: PropsWithChildren) {
     // Fresh client per render so query/mutation state never leaks between tests;
     // retries off so failures surface immediately instead of hanging.
-    const queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-    });
+    const queryClient = createTestQueryClient();
 
     return (
       <QueryClientProvider client={queryClient}>
