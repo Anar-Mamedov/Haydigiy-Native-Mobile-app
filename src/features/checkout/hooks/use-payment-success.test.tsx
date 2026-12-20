@@ -1,5 +1,6 @@
 import { createElement } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { createTestQueryClient } from '@/test/create-test-query-client';
 import { renderHook, waitFor } from '@testing-library/react-native';
 import { usePaymentSuccess } from './use-payment-success';
 import { clearPurchaseSnapshot, setPurchaseSnapshot } from '../utils/purchase-snapshot';
@@ -44,9 +45,7 @@ function makeItem(productId: string): CartLineItem {
 }
 
 function renderPaymentSuccess() {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  });
+  const queryClient = createTestQueryClient();
   return renderHook(() => usePaymentSuccess(), {
     wrapper: ({ children }) =>
       createElement(QueryClientProvider, { client: queryClient }, children),

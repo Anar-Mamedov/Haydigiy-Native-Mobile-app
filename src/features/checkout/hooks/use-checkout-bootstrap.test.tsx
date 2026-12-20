@@ -1,5 +1,6 @@
 import { createElement } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { createTestQueryClient } from '@/test/create-test-query-client';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { useCheckoutBootstrap } from './use-checkout-bootstrap';
 import { cartKeys } from '@/features/cart/api/cart.keys';
@@ -26,12 +27,6 @@ function deferred<T>() {
     resolve = promiseResolve;
   });
   return { promise, resolve };
-}
-
-function createTestQueryClient() {
-  return new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  });
 }
 
 function renderBootstrap(queryClient = createTestQueryClient()) {
