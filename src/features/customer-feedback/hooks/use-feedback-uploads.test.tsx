@@ -1,5 +1,6 @@
 import { act, renderHook, waitFor } from '@testing-library/react-native';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { createTestQueryClient } from '@/test/create-test-query-client';
 import type { PropsWithChildren } from 'react';
 import { useFeedbackUploads } from './use-feedback-uploads';
 
@@ -15,7 +16,7 @@ jest.mock('@/services/customer-feedback.service', () => ({
 const { uploadFeedbackAttachmentDto } = jest.requireMock('@/services/customer-feedback.service') as { uploadFeedbackAttachmentDto: jest.Mock };
 
 function wrapper({ children }: PropsWithChildren) {
-  const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
+  const client = createTestQueryClient();
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
 
