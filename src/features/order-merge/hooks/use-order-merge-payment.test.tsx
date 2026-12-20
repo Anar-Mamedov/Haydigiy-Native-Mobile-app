@@ -1,6 +1,7 @@
 import { createElement, type ReactNode } from 'react';
 import { AxiosError, AxiosHeaders } from 'axios';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { createTestQueryClient } from '@/test/create-test-query-client';
 import { act, renderHook } from '@testing-library/react-native';
 import { useOrderMergePayment } from './use-order-merge-payment';
 import * as checkoutService from '@/services/checkout.service';
@@ -47,7 +48,7 @@ const SESSION: OrderMergeCardSession = {
 };
 
 function setup(session: OrderMergeCardSession = SESSION) {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const queryClient = createTestQueryClient();
   const wrapper = ({ children }: { children: ReactNode }) =>
     createElement(QueryClientProvider, { client: queryClient }, children);
   return renderHook(() => useOrderMergePayment(session), { wrapper });
