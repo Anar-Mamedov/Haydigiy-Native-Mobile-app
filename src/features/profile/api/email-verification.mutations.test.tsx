@@ -1,5 +1,6 @@
 import { createElement, type PropsWithChildren } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { createTestQueryClient } from '@/test/create-test-query-client';
 import { act, renderHook } from '@testing-library/react-native';
 import * as authService from '@/services/auth.service';
 import {
@@ -20,9 +21,7 @@ const verifyEmailCodeApi = authService.verifyEmailCodeApi as jest.MockedFunction
 
 function createHarness() {
   // retry: 1 as the default proves the hooks switch retries off themselves.
-  const queryClient = new QueryClient({
-    defaultOptions: { mutations: { retry: 1 }, queries: { retry: false } },
-  });
+  const queryClient = createTestQueryClient({ mutations: { retry: 1 } });
   const wrapper = ({ children }: PropsWithChildren) =>
     createElement(QueryClientProvider, { client: queryClient }, children);
 
