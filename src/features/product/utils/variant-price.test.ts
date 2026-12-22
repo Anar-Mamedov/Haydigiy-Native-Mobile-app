@@ -31,6 +31,18 @@ describe('resolveVariantPricing', () => {
     });
   });
 
+  // 499,99 TL'ye açılıp 549,99 TL'ye çıkan ürün: rozet "-55 TL" derken kutu 499,99 → 494,99 TL (%1) göstermemeli.
+  it('strikes through the price the size badge is based on', () => {
+    const raisedProduct = { firstPrice: 499.99, hasDiscount: false, price: 549.99 };
+
+    expect(resolveVariantPricing(raisedProduct, { discountAmount: 55, price: 494.99 })).toEqual({
+      discountRate: 10,
+      firstPrice: 549.99,
+      hasDiscount: true,
+      price: 494.99,
+    });
+  });
+
   it('drops the discount when the size price is not below the first price', () => {
     expect(resolveVariantPricing(discountedProduct, { price: 419.99 })).toEqual({
       discountRate: undefined,

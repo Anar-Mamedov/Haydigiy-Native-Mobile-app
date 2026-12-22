@@ -26,23 +26,32 @@ function discountRateFrom(basePrice: number, price: number): number {
 }
 
 /**
- * Beden fiyatındaki indirimin tabanı: `first_price` beden fiyatından yüksekse odur, değilse
- * taban yoktur. Backend beden rozetinin tutarını (`discount_amount`) aynı tabandan hesaplar;
- * ikisi çelişmez.
+ * Beden fiyatındaki indirimin tabanı, yani üstü çizili fiyat; indirim yoksa `undefined`.
+ *
+ * Üründen ucuz bedende backend'in rozet tutarından (`discount_amount`) bulunur: tabanın kuralı
+ * burada tekrarlanmaz, fiyat kutusu ile rozet çelişmez. Tutar gelmeyen bedende `first_price`
+ * beden fiyatından yüksekse odur.
  */
-function resolveFirstPriceBase(firstPrice: number | undefined, variantPrice: number): number | undefined {
+function resolveDiscountBase(
+  discountAmount: number | undefined,
+  firstPrice: number | undefined,
+  variantPrice: number,
+): number | undefined {
+  if (discountAmount !== undefined && discountAmount > 0) {
+    return Math.round((variantPrice + discountAmount) * 100) / 100;
+  }
+
   return firstPrice !== undefined && firstPrice > variantPrice ? firstPrice : undefined;
 }
 
 /**
  * Detayda gösterilecek fiyat: seçili bedenin kendi fiyatı varsa o, yoksa ürünün varsayılan fiyatı.
  *
- * Beden fiyatındaki indirim, backend'in ürün için kullandığı formülle yeniden hesaplanır:
- * `first_price` beden fiyatından yüksekse indirim vardır ve oran bu iki fiyattan çıkar.
+ * Beden fiyatındaki indirimin oranı, üstü çizili fiyattan yeniden hesaplanır.
  */
 export function resolveVariantPricing(
   product: ProductPricing,
-  variant?: Pick<ProductVariant, 'price'> | null,
+  variant?: Pick<ProductVariant, 'discountAmount' | 'price'> | null,
 ): ProductPricing {
   const { discountRate, firstPrice, hasDiscount, price } = product;
   const variantPrice = variant?.price;
@@ -51,11 +60,11 @@ export function resolveVariantPricing(
     return { discountRate, firstPrice, hasDiscount, price };
   }
 
-  const discountBase = resolveFirstPriceBase(firstPrice, variantPrice);
+  const discountBase = resolveDiscountBase(variant?.discountAmount, firstPrice, variantPrice);
 
   return {
     discountRate: discountBase !== undefined ? discountRateFrom(discountBase, variantPrice) : undefined,
-    firstPrice,
+    firstPrice: discountBase ?? firstPrice,
     hasDiscount: discountBase !== undefined,
     price: variantPrice,
   };
