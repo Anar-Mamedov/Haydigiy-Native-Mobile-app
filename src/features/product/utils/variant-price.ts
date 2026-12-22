@@ -9,9 +9,6 @@ import { formatSizeDisplayName } from './size-display-name';
 /** Fiyat kutularının ihtiyaç duyduğu alanlar; ürün modelindeki adlarla aynıdır. */
 export type ProductPricing = Pick<Product, 'discountRate' | 'firstPrice' | 'hasDiscount' | 'price'>;
 
-/** Beden rozetinin oranı hesaplarken baktığı, ürünün bedene özel olmayan fiyatları. */
-export type ProductBasePricing = Pick<ProductPricing, 'firstPrice' | 'price'>;
-
 export type SizeSpecialPrice = {
   /** Aynı özel fiyattan satılan, stokta olan bedenlerin ekranda yazılan adları (ör. "27(S)"). */
   sizeNames: string[];
@@ -30,8 +27,8 @@ function discountRateFrom(basePrice: number, price: number): number {
 
 /**
  * Beden fiyatındaki indirimin tabanı: `first_price` beden fiyatından yüksekse odur, değilse
- * taban yoktur. Fiyat kutusu da beden rozeti de bu tek kuralı kullanır; aynı beden için ikisi
- * farklı oran gösteremez.
+ * taban yoktur. Backend beden rozetinin tutarını (`discount_amount`) aynı tabandan hesaplar;
+ * ikisi çelişmez.
  */
 function resolveFirstPriceBase(firstPrice: number | undefined, variantPrice: number): number | undefined {
   return firstPrice !== undefined && firstPrice > variantPrice ? firstPrice : undefined;
@@ -62,29 +59,6 @@ export function resolveVariantPricing(
     hasDiscount: discountBase !== undefined,
     price: variantPrice,
   };
-}
-
-/**
- * Beden çipindeki indirim rozeti: bedenin kendi fiyatı ürünün varsayılan fiyatından düşükse, o
- * beden seçilince fiyat kutusunun göstereceği toplam indirim. Ürün zaten indirimliyse bedenin ek
- * indirimi indirimli fiyata göre ayrıca yüzdelenmez, `first_price`'tan okunur (209,99 TL'lik,
- * %5 indirimle 199,99 TL'ye düşen üründe 159,99 TL'lik beden için %20 değil %24). Fiyat kutusu
- * indirim göstermeyecekse oran ürünün fiyatından çıkar (339,99 → 269,99 için %21).
- * Bedenin kendi fiyatı yoksa, ucuz değilse ya da fark yuvarlanınca %0'a düşüyorsa `undefined`.
- * Stok ve satış durumu çağıranın kararıdır: rozet yalnızca alınabilen bedende gösterilmeli.
- */
-export function resolveVariantDiscountRate(
-  variantPrice: number | null | undefined,
-  product: ProductBasePricing | null | undefined,
-): number | undefined {
-  const productPrice = product?.price;
-  if (!hasOwnVariantPrice(variantPrice) || !hasOwnVariantPrice(productPrice) || variantPrice >= productPrice) {
-    return undefined;
-  }
-
-  const basePrice = resolveFirstPriceBase(product?.firstPrice, variantPrice) ?? productPrice;
-  const rate = discountRateFrom(basePrice, variantPrice);
-  return rate > 0 ? rate : undefined;
 }
 
 /**
