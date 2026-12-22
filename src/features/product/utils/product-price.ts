@@ -97,3 +97,17 @@ export function formatProductPrice(value: number | null | undefined): string {
 export function formatDiscountRate(rate: number): string {
   return `-%${rate.toLocaleString('tr-TR', { maximumFractionDigits: 2 })}`;
 }
+
+/**
+ * İndirim tutarını beden rozetinin metnine çevirir: 230 → "230 TL", 230.5 → "230,50 TL".
+ * Dar rozete sığsın diye tam sayıda kuruş yazılmaz; indirim yoksa boş metin döner.
+ */
+export function formatDiscountAmount(amount: number | null | undefined): string {
+  const value = toFiniteNumber(amount);
+  if (value === undefined || value <= 0) return '';
+
+  return `${value.toLocaleString('tr-TR', {
+    maximumFractionDigits: 2,
+    minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
+  })} TL`;
+}

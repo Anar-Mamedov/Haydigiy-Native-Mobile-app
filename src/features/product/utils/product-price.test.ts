@@ -1,4 +1,5 @@
 import {
+  formatDiscountAmount,
   formatDiscountRate,
   formatProductPrice,
   formatProductPriceAmount,
@@ -124,5 +125,21 @@ describe('formatDiscountRate', () => {
   it('renders the badge label', () => {
     expect(formatDiscountRate(20)).toBe('-%20');
     expect(formatDiscountRate(19.5)).toBe('-%19,5');
+  });
+});
+
+describe('formatDiscountAmount', () => {
+  it('writes whole amounts without kurus so they fit the size badge', () => {
+    expect(formatDiscountAmount(230)).toBe('230 TL');
+    expect(formatDiscountAmount(1230)).toBe('1.230 TL');
+  });
+
+  it('keeps the kurus of a fractional amount', () => {
+    expect(formatDiscountAmount(230.5)).toBe('230,50 TL');
+    expect(formatDiscountAmount(230.49)).toBe('230,49 TL');
+  });
+
+  it.each([null, undefined, 0, -5, Number.NaN])('is empty when there is no discount (%s)', (amount) => {
+    expect(formatDiscountAmount(amount)).toBe('');
   });
 });
