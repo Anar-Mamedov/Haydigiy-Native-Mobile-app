@@ -30,29 +30,29 @@ function transformPlainText(children: ReactNode, transform: (value: string) => s
  * boyutu ayarı için bir tavan koyar; bunun ötesinde yerleşim bozuluyordu.
  *
  * Tavanı yüzey bazında sıkmak için `maxFontSizeMultiplier` prop'unu geçmek
- * yeterli — props sonra yayıldığı için varsayılanı ezer
- * (bkz. `COMPACT_MAX_FONT_SCALE`).
+ * yeterli (bkz. `COMPACT_MAX_FONT_SCALE`). Ara bileşenler bu prop'u isteğe bağlı alıp
+ * `undefined` olarak aşağı geçirebilir; o durumda da varsayılan tavan geçerlidir.
  *
  * `textTransform` (uppercase/lowercase/capitalize) native'e bırakılmaz: React Native yerel
  * ayarı bilmez ve "i"yi noktasız "I" yapar ("SIPARIŞ"). Düz metin Türkçe kurallarla burada
  * çevrilir; içinde başka eleman olan metin native dönüşümde kalır.
  */
 export const Paragraph = forwardRef<any, ParagraphProps>(function Paragraph(
-  { children, textTransform, ...props },
+  { children, maxFontSizeMultiplier = MAX_FONT_SCALE, textTransform, ...props },
   ref,
 ) {
   const turkishTransform = typeof textTransform === 'string' ? TURKISH_TEXT_TRANSFORMS[textTransform] : undefined;
 
   if (!turkishTransform || !isPlainText(children)) {
     return (
-      <TamaguiParagraph maxFontSizeMultiplier={MAX_FONT_SCALE} ref={ref} textTransform={textTransform} {...props}>
+      <TamaguiParagraph {...props} maxFontSizeMultiplier={maxFontSizeMultiplier} ref={ref} textTransform={textTransform}>
         {children}
       </TamaguiParagraph>
     );
   }
 
   return (
-    <TamaguiParagraph maxFontSizeMultiplier={MAX_FONT_SCALE} ref={ref} {...props}>
+    <TamaguiParagraph {...props} maxFontSizeMultiplier={maxFontSizeMultiplier} ref={ref}>
       {transformPlainText(children, turkishTransform)}
     </TamaguiParagraph>
   );

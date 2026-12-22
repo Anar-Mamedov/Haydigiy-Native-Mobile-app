@@ -18,6 +18,22 @@ describe('Paragraph', () => {
     expect(screen.getByText('Sepetim').props.maxFontSizeMultiplier).toBe(COMPACT_MAX_FONT_SCALE);
   });
 
+  // Fiyat ve rozet bileşenleri prop'u isteğe bağlı alıp aynen geçiriyor; `undefined` tavanı
+  // kaldırınca büyük yazıda fiyat beden seçim penceresinden taşıyordu.
+  it('keeps the default cap when a wrapper forwards an undefined one', () => {
+    renderWithTamagui(
+      <>
+        <Paragraph maxFontSizeMultiplier={undefined}>89,99 TL</Paragraph>
+        <Paragraph maxFontSizeMultiplier={undefined} textTransform="uppercase">
+          indirim
+        </Paragraph>
+      </>,
+    );
+
+    expect(screen.getByText('89,99 TL').props.maxFontSizeMultiplier).toBe(MAX_FONT_SCALE);
+    expect(screen.getByText('İNDİRİM').props.maxFontSizeMultiplier).toBe(MAX_FONT_SCALE);
+  });
+
   describe('textTransform (Turkish)', () => {
     it('upper-cases with the dotted İ instead of handing it to the locale-blind native transform', () => {
       renderWithTamagui(<Paragraph textTransform="uppercase">Siparişleriniz</Paragraph>);
