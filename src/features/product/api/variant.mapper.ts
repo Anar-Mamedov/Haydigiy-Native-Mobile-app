@@ -11,6 +11,8 @@ interface VariantDto {
   name_2?: string | null;
   quantity?: number | string;
   price?: number | string;
+  /** Ürün detayında bedenin toplam indirimi (TL); beden ucuz değilse `null`. */
+  discount_amount?: number | string | null;
   /** Arama yanıtlarında ürüne özel beden etiketi doğrudan varyantta gelir. */
   label?: string | null;
   pivot?: {
@@ -29,6 +31,12 @@ export function normalizeSizeLabel(value: unknown): string | undefined {
   return trimmed === '' ? undefined : trimmed;
 }
 
+/** İndirimi olmayan (ya da alanı hiç göndermeyen) yanıtı "indirim yok" sayar. */
+function normalizeDiscountAmount(value: unknown): number | undefined {
+  const amount = parseSafely(value);
+  return amount > 0 ? amount : undefined;
+}
+
 /** Maps a raw variant DTO to the domain `ProductVariant` (shared across endpoints). */
 export function mapVariant(dto: VariantDto): ProductVariant {
   const quantity = parseSafely(dto.pivot?.quantity ?? dto.quantity);
@@ -39,6 +47,7 @@ export function mapVariant(dto: VariantDto): ProductVariant {
     label: normalizeSizeLabel(dto.pivot?.label ?? dto.label),
     quantity,
     price: parseSafely(dto.pivot?.price ?? dto.price),
+    discountAmount: normalizeDiscountAmount(dto.discount_amount),
     hasStock: quantity > 0,
     pivotId: dto.pivot?.id != null ? String(dto.pivot.id) : String(dto.id),
   };

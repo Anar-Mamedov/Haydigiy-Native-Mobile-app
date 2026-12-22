@@ -33,6 +33,19 @@ describe('mapVariant', () => {
     expect(mapVariant({ id: 1, name: '27', label: '  ' }).label).toBeUndefined();
   });
 
+  it('reads the discount amount of the size from the variant itself (product detail)', () => {
+    const pivot = { id: 99, quantity: '3', price: '69.99' };
+
+    expect(mapVariant({ id: 34, name: '34', discount_amount: 230, pivot }).discountAmount).toBe(230);
+    expect(mapVariant({ id: 34, name: '34', discount_amount: 230.49, pivot }).discountAmount).toBe(230.49);
+  });
+
+  it('treats a null, zero or missing discount amount as no discount', () => {
+    expect(mapVariant({ id: 36, name: '36', discount_amount: null }).discountAmount).toBeUndefined();
+    expect(mapVariant({ id: 36, name: '36', discount_amount: 0 }).discountAmount).toBeUndefined();
+    expect(mapVariant({ id: 36, name: '36' }).discountAmount).toBeUndefined();
+  });
+
   it('marks out-of-stock and falls back to the variant id when no pivot', () => {
     const result = mapVariant({ id: 7, name: '40', quantity: 0 });
     expect(result.hasStock).toBe(false);

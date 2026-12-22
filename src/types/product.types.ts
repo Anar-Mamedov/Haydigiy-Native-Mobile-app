@@ -149,6 +149,8 @@ export type ProductVariant = {
   quantity: number;
   /** Bedene özel fiyat; `0` ise bedenin kendi fiyatı yoktur ve ürünün fiyatı geçerlidir. */
   price: number;
+  /** Bu beden seçilince görülen toplam indirim (TL). Kuralı backend'dedir; indirim yoksa `undefined`. */
+  discountAmount?: number;
   hasStock: boolean;
   /** Product-variant pivot id; this is the `variant_id` the cart API expects. */
   pivotId?: string;
