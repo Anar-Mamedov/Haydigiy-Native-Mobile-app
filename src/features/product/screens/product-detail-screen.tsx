@@ -323,7 +323,6 @@ export function ProductDetailScreen() {
           hasDiscount={displayPricing.hasDiscount}
           discountRate={displayPricing.discountRate}
           firstPrice={displayPricing.firstPrice}
-          productPricing={product}
           productName={displayData.title}
           selectedVariant={selectedVariant}
           shippingMessage={controller.shippingMessage}

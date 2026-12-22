@@ -305,60 +305,46 @@ describe('SizeSelectionSheet', () => {
 
 describe('SizeSelectionSheet — bedene özel indirim rozeti', () => {
   // Ürün 339,99 TL; yalnızca 2XL'in kendi (ucuz) fiyatı var, 3XL ucuz ama tükendi.
+  // İndirim tutarını backend hesaplar.
   const regularSize = { hasStock: true, id: '80', name: 'L', price: 0, quantity: 18 };
-  const cheapSize = { hasStock: true, id: '81', name: '2XL', price: 269.99, quantity: 9 };
-  const soldOutCheapSize = { hasStock: false, id: '82', name: '3XL', price: 249.99, quantity: 0 };
+  const cheapSize = { discountAmount: 70, hasStock: true, id: '81', name: '2XL', price: 269.99, quantity: 9 };
+  const soldOutCheapSize = { discountAmount: 90, hasStock: false, id: '82', name: '3XL', price: 249.99, quantity: 0 };
 
-  it('shows the whole discount on a size of an already discounted product', () => {
-    // Regresyon: 209,99 TL'lik ürün %5 indirimle 199,99 TL, S bedeni 159,99 TL. Sheet'in fiyat
-    // kutusu S için %24 gösteriyor; rozet indirimli fiyata göre %20 diyordu.
+  it('marks the cheaper size with the discount amount instead of a percentage', () => {
     renderWithTamagui(
       <SizeSelectionSheet
         {...sheetBaseProps}
-        productPricing={{ firstPrice: 209.99, price: 199.99 }}
-        selectedVariant={null}
-        variants={[
-          { hasStock: true, id: '90', name: 'S', price: 159.99, quantity: 23 },
-          { hasStock: true, id: '91', name: 'L', price: 0, quantity: 6 },
-        ]}
-      />,
-    );
-
-    expect(screen.getByTestId('size-sheet-discount-badge-90')).toBeTruthy();
-    expect(screen.getByText('%24')).toBeTruthy();
-    expect(screen.queryByText('%20')).toBeNull();
-    expect(screen.getByLabelText('Beden S, yüzde 24 indirimli')).toBeTruthy();
-  });
-
-  it('marks the size sold below the product price with its discount rate', () => {
-    renderWithTamagui(
-      <SizeSelectionSheet
-        {...sheetBaseProps}
-        productPricing={{ price: 339.99 }}
         selectedVariant={null}
         variants={[regularSize, cheapSize, soldOutCheapSize]}
       />,
     );
 
     expect(screen.getByTestId('size-sheet-discount-badge-81')).toBeTruthy();
-    expect(screen.getByText('%21')).toBeTruthy();
-    expect(screen.getByLabelText('Beden 2XL, yüzde 21 indirimli')).toBeTruthy();
+    expect(screen.getByText('-70 TL')).toBeTruthy();
+    expect(screen.queryByText(/%/)).toBeNull();
+    expect(screen.getByLabelText('Beden 2XL, 70 TL indirimli')).toBeTruthy();
     expect(screen.queryByTestId('size-sheet-discount-badge-80')).toBeNull();
     expect(screen.queryByTestId('size-sheet-discount-badge-82')).toBeNull();
   });
 
-  it('shows no badge while the product price is unknown', () => {
-    renderWithTamagui(<SizeSelectionSheet {...sheetBaseProps} selectedVariant={null} variants={[regularSize, cheapSize]} />);
+  it('does not derive a discount the backend did not send', () => {
+    renderWithTamagui(
+      <SizeSelectionSheet
+        {...sheetBaseProps}
+        selectedVariant={null}
+        variants={[regularSize, { ...cheapSize, discountAmount: undefined }]}
+      />,
+    );
 
     expect(screen.queryByTestId('size-sheet-discount-badge-81')).toBeNull();
   });
 
   it('keeps the badge readable on the selected size in the dark theme', () => {
     renderWithTamagui(
-      <SizeSelectionSheet {...sheetBaseProps} productPricing={{ price: 339.99 }} selectedVariant={cheapSize} variants={[regularSize, cheapSize]} />,
+      <SizeSelectionSheet {...sheetBaseProps} selectedVariant={cheapSize} variants={[regularSize, cheapSize]} />,
       'dark',
     );
 
-    expect(screen.getByText('%21')).toBeTruthy();
+    expect(screen.getByText('-70 TL')).toBeTruthy();
   });
 });

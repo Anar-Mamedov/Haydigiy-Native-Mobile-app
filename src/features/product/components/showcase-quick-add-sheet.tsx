@@ -43,7 +43,6 @@ export function ShowcaseQuickAddSheet({ controller }: ShowcaseQuickAddSheetProps
         price={pricing.price}
         priceLabel={formatCurrency(pricing.price)}
         productName={detail?.title ?? activeProduct.title}
-        productPricing={detail ?? undefined}
         selectedVariant={selectedVariant}
         shippingMessage={shippingQuery.data?.message}
         variants={detail?.variants ?? []}
