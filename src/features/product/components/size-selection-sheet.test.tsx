@@ -1,4 +1,5 @@
 import { act, fireEvent, screen } from '@testing-library/react-native';
+import { MAX_FONT_SCALE } from '@/lib/theme/font-scale';
 import { renderWithTamagui } from '@/test/render-with-tamagui';
 import { FeatureIcon } from '@/types/product.types';
 import { SizeSelectionSheet } from './size-selection-sheet';
@@ -105,6 +106,42 @@ describe('SizeSelectionSheet — price', () => {
     expect(screen.getByTestId('size-selection-sheet-discount-price')).toBeTruthy();
     expect(screen.getByText('%2')).toBeTruthy();
     expect(screen.getByText('356,99 TL')).toBeTruthy();
+  });
+});
+
+describe('SizeSelectionSheet — accessibility', () => {
+  // Büyük yazı ayarında tavansız kalan fiyat pencereden taşıyordu.
+  it('caps the discount price text so it stays inside the sheet at large OS text sizes', () => {
+    renderWithTamagui(
+      <SizeSelectionSheet
+        {...sheetBaseProps}
+        discountRate={70}
+        firstPrice={299.99}
+        hasDiscount
+        price={89.99}
+        selectedVariant={null}
+        variants={[inStockVariant]}
+      />,
+    );
+
+    for (const label of ['89,99 TL', '299,99 TL', '%70']) {
+      expect(screen.getByText(label).props.maxFontSizeMultiplier).toBe(MAX_FONT_SCALE);
+    }
+  });
+
+  it('exposes each size to screen readers as a single button with its state', () => {
+    renderWithTamagui(
+      <SizeSelectionSheet
+        {...sheetBaseProps}
+        selectedVariant={inStockVariant}
+        variants={[inStockVariant, soldOutVariant]}
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: 'Beden S', selected: true })).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'Beden M stokta yok, gelince haber ver', selected: false }),
+    ).toBeTruthy();
   });
 });
 

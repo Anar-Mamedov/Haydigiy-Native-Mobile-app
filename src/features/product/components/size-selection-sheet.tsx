@@ -174,6 +174,9 @@ export function SizeSelectionSheet({
                       }
                       accessibilityRole="button"
                       accessibilityState={{ disabled: !isApprovedForSale, selected }}
+                      // Tamagui yığını kendiliğinden erişilebilir öğe olmaz; bu olmadan ekran okuyucu
+                      // çipi buton olarak değil, içindeki yazılar olarak okur.
+                      accessible
                       alignItems="center"
                       backgroundColor={selected && available ? '$brand' : '$background'}
                       borderColor={selected ? '$brand' : '$borderColor'}
