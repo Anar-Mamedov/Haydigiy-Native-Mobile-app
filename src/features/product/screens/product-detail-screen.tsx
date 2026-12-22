@@ -192,7 +192,6 @@ export function ProductDetailScreen() {
                 /* Size selector squares */
                 <ProductSizeSelector
                   variants={product.variants}
-                  productPricing={product}
                   featureIcons={product.featureIcons}
                   isApprovedForSale={product.isApprovedForSale}
                   selectedVariant={selectedVariant}

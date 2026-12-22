@@ -108,17 +108,17 @@ describe('ProductSizeSelector', () => {
 
 describe('ProductSizeSelector — bedene özel indirim rozeti', () => {
   // Süet pijama: ürün 339,99 TL; yalnızca 2XL'in kendi (ucuz) fiyatı var, 3XL ucuz ama tükendi.
+  // İndirim tutarını backend hesaplar.
   const pajamaSizes: ProductVariant[] = [
     { id: 'v-l', name: 'L', quantity: 18, price: 0, hasStock: true },
-    { id: 'v-2xl', name: '2XL', quantity: 9, price: 269.99, hasStock: true },
-    { id: 'v-3xl', name: '3XL', quantity: 0, price: 249.99, hasStock: false },
+    { id: 'v-2xl', name: '2XL', quantity: 9, price: 269.99, discountAmount: 70, hasStock: true },
+    { id: 'v-3xl', name: '3XL', quantity: 0, price: 249.99, discountAmount: 90, hasStock: false },
   ];
 
   function renderPajama(props: Partial<React.ComponentProps<typeof ProductSizeSelector>> = {}, theme?: 'light' | 'dark') {
     return renderWithTamagui(
       <ProductSizeSelector
         onSelectVariant={jest.fn()}
-        productPricing={{ price: 339.99 }}
         selectedVariant={null}
         variants={pajamaSizes}
         {...props}
@@ -127,33 +127,13 @@ describe('ProductSizeSelector — bedene özel indirim rozeti', () => {
     );
   }
 
-  it('shows the whole discount on a size of an already discounted product', () => {
-    // Regresyon: 209,99 TL'lik ürün %5 indirimle 199,99 TL, S bedeni 159,99 TL. S seçilince fiyat
-    // kutusu %24 gösteriyor; rozet indirimli fiyata göre %20 diyordu.
-    renderWithTamagui(
-      <ProductSizeSelector
-        onSelectVariant={jest.fn()}
-        productPricing={{ firstPrice: 209.99, price: 199.99 }}
-        selectedVariant={null}
-        variants={[
-          { id: 'v-s', name: 'S', quantity: 23, price: 159.99, hasStock: true },
-          { id: 'v-l', name: 'L', quantity: 6, price: 0, hasStock: true },
-        ]}
-      />,
-    );
-
-    expect(screen.getByText('%24')).toBeTruthy();
-    expect(screen.queryByText('%20')).toBeNull();
-    expect(screen.getByLabelText('Beden S, yüzde 24 indirimli seçilebilir')).toBeTruthy();
-    expect(screen.queryByTestId('size-discount-badge-v-l')).toBeNull();
-  });
-
-  it('marks the size sold below the product price with its discount rate', () => {
+  it('marks the cheaper size with the discount amount instead of a percentage', () => {
     renderPajama();
 
     expect(screen.getByTestId('size-discount-badge-v-2xl')).toBeTruthy();
-    expect(screen.getByText('%21')).toBeTruthy();
-    expect(screen.getByLabelText('Beden 2XL, yüzde 21 indirimli seçilebilir')).toBeTruthy();
+    expect(screen.getByText('-70 TL')).toBeTruthy();
+    expect(screen.queryByText(/%/)).toBeNull();
+    expect(screen.getByLabelText('Beden 2XL, 70 TL indirimli seçilebilir')).toBeTruthy();
   });
 
   it('leaves a size without its own cheaper price unmarked', () => {
@@ -170,10 +150,12 @@ describe('ProductSizeSelector — bedene özel indirim rozeti', () => {
     expect(screen.getByLabelText('Beden 3XL stokta yok, gelince haber ver')).toBeTruthy();
   });
 
-  it('shows no badge while the product price is unknown', () => {
-    renderPajama({ productPricing: undefined });
+  it('does not derive a discount the backend did not send', () => {
+    // Kural backend'de: alanı göndermeyen yanıtta beden ucuz görünse de tutar uydurulmaz.
+    renderPajama({ variants: [{ id: 'v-2xl', name: '2XL', quantity: 9, price: 269.99, hasStock: true }] });
 
-    expect(screen.queryByText(/%/)).toBeNull();
+    expect(screen.queryByTestId('size-discount-badge-v-2xl')).toBeNull();
+    expect(screen.getByLabelText('Beden 2XL seçilebilir')).toBeTruthy();
   });
 
   it('shows no badge when the product is closed for sale', () => {
@@ -186,7 +168,7 @@ describe('ProductSizeSelector — bedene özel indirim rozeti', () => {
     renderPajama({ selectedVariant: pajamaSizes[1] }, 'dark');
 
     expect(screen.getByTestId('size-discount-badge-v-2xl')).toBeTruthy();
-    expect(screen.getByText('%21')).toBeTruthy();
+    expect(screen.getByText('-70 TL')).toBeTruthy();
   });
 });
 
@@ -242,9 +224,8 @@ describe('ProductSizeSelector — dokunma hedefleri ve kontrast', () => {
     renderWithTamagui(
       <ProductSizeSelector
         onSelectVariant={jest.fn()}
-        productPricing={{ price: 339.99 }}
         selectedVariant={null}
-        variants={[{ id: 'v-2xl', name: '2XL', quantity: 9, price: 269.99, hasStock: true }]}
+        variants={[{ id: 'v-2xl', name: '2XL', quantity: 9, price: 269.99, discountAmount: 70, hasStock: true }]}
       />,
     );
 

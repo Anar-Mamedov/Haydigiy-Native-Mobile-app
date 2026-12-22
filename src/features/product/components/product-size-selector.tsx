@@ -3,16 +3,16 @@ import { Table, Calculator, Bell } from '@/components/ui/icons';
 import { XStack, YStack, useThemeName } from 'tamagui';
 import { Paragraph } from '@/components/ui/app-paragraph';
 import { Pressable } from 'react-native';
-import { DiscountRateBadge } from '@/components/ui/discount-rate-badge';
 import { MIN_TOUCH_TARGET } from '@/components/ui/icon-button';
 import { TextActionButton } from '@/components/ui/text-action-button';
 import { FeatureIcon, ProductVariant } from '@/types/product.types';
 import { COMPACT_MAX_FONT_SCALE, useFontScale } from '@/lib/theme/font-scale';
 import { formatSizeDisplayName } from '../utils/size-display-name';
-import { type ProductBasePricing, resolveVariantDiscountRate } from '../utils/variant-price';
+import { formatDiscountAmount } from '../utils/product-price';
 import { ProductFeatureDescriptionList } from './product-feature-tags';
 import { ProductSizeSelectorSkeleton } from './product-size-skeleton';
 import { ProductSaleNotice } from './product-sale-notice';
+import { SizeDiscountBadge } from './size-discount-badge';
 
 /** İndirim rozetinin beden çipinin sağ üst köşesinden taşma payı (webdeki beden butonuyla aynı). */
 const DISCOUNT_BADGE_OFFSET_TOP = -8;
@@ -28,12 +28,6 @@ const UNAVAILABLE_SIZE_TEXT_COLOR_DARK = '#9CA3AF';
 
 interface ProductSizeSelectorProps {
   variants?: ProductVariant[];
-  /**
-   * Ürünün bedene özel olmayan fiyatı ve indirim öncesi fiyatı. Verilirse, bundan ucuza satılan ve
-   * alınabilen bedenin köşesinde, o beden seçilince fiyat kutusunda görünecek toplam indirim
-   * rozeti ("%24") gösterilir.
-   */
-  productPricing?: ProductBasePricing;
   featureIcons?: FeatureIcon[];
   isLoading?: boolean;
   isApprovedForSale?: boolean;
@@ -45,7 +39,6 @@ interface ProductSizeSelectorProps {
 
 export function ProductSizeSelector({
   variants = [],
-  productPricing,
   featureIcons,
   isLoading = false,
   isApprovedForSale = true,
@@ -111,8 +104,8 @@ export function ProductSizeSelector({
           const isSelected = isApprovedForSale && selectedVariant?.id === variant.id;
           const isAvailable = isApprovedForSale && variant.hasStock && variant.quantity > 0;
           // Rozet yalnızca alınabilen bedende: tükenmiş ya da satışa kapalı bedende indirim vaat edilmez.
-          const discountRate = isAvailable ? resolveVariantDiscountRate(variant.price, productPricing) : undefined;
-          const discountLabel = discountRate !== undefined ? `, yüzde ${discountRate} indirimli` : '';
+          const discountAmount = isAvailable ? variant.discountAmount : undefined;
+          const discountLabel = discountAmount !== undefined ? `, ${formatDiscountAmount(discountAmount)} indirimli` : '';
           const sizeName = formatSizeDisplayName(variant);
 
           return (
@@ -215,13 +208,9 @@ export function ProductSizeSelector({
 
               {/* Çip çapraz çizgi için taşmayı kırptığından rozet çipin kardeşi olarak Pressable'a
                   yerleşir ve köşeden taşar (webdeki beden butonuyla aynı). */}
-              <DiscountRateBadge
-                maxFontSizeMultiplier={COMPACT_MAX_FONT_SCALE}
-                pointerEvents="none"
-                position="absolute"
-                rate={discountRate}
+              <SizeDiscountBadge
+                amount={discountAmount}
                 right={DISCOUNT_BADGE_OFFSET_RIGHT}
-                size="xs"
                 testID={`size-discount-badge-${variant.id}`}
                 top={chipTouchInset + DISCOUNT_BADGE_OFFSET_TOP}
               />
