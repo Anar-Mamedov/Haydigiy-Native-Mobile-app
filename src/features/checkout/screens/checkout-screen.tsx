@@ -219,6 +219,7 @@ export function CheckoutScreen() {
           <ShippingEstimateInfo estimate={controller.shippingEstimate} />
 
           <CheckoutPaymentOptions
+            codRestrictionMessage={controller.codRestrictionMessage}
             disabled={isSelectionLocked}
             isLoading={controller.isPaymentMethodsLoading}
             methods={controller.paymentMethods}

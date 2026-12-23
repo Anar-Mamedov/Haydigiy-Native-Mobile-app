@@ -1,4 +1,4 @@
-import { PaymentTypeDto } from '@/services/payment-type.service';
+import { PaymentTypeDto, PaymentTypesDto } from '@/services/payment-type.service';
 import { CargoCompanyDto } from '@/services/cargo.service';
 import { CouponValidateResponseDto } from '@/services/coupon.service';
 import {
@@ -18,6 +18,7 @@ import {
   Iyzico3dsHandoff,
   OrderDetails,
   PaymentMethod,
+  PaymentOptions,
 } from '@/types/checkout.types';
 import { parsePrice } from '../utils/parse-price';
 
@@ -33,6 +34,14 @@ export function mapPaymentMethod(dto: PaymentTypeDto): PaymentMethod {
     sortOrder: Number(dto.sort_order) || 0,
     description: typeof dto.description === 'string' && dto.description.trim() !== '' ? dto.description.trim() : null,
     maxOrderTotal: capValue !== null && Number.isFinite(capValue) && capValue > 0 ? capValue : null,
+  };
+}
+
+/** A blank restriction message counts as "not restricted" so the note never renders empty. */
+export function mapPaymentOptions(dto: PaymentTypesDto): PaymentOptions {
+  return {
+    methods: dto.types.map(mapPaymentMethod),
+    codRestrictionMessage: dto.cod_restriction_message?.trim() || null,
   };
 }
 

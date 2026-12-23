@@ -127,7 +127,7 @@ export function useCheckoutController() {
     setSelectedCargo(company);
   }, []);
 
-  const paymentMethods = useMemo(() => paymentTypesQuery.data ?? [], [paymentTypesQuery.data]);
+  const paymentMethods = useMemo(() => paymentTypesQuery.data?.methods ?? [], [paymentTypesQuery.data]);
   const filteredMethods = useMemo(
     () => filterPaymentMethodsForCargo(paymentMethods, selectedCargo),
     [paymentMethods, selectedCargo],
@@ -428,6 +428,7 @@ export function useCheckoutController() {
     // payment methods
     paymentMethods: filteredMethods,
     isPaymentMethodsLoading: paymentTypesQuery.isPending,
+    codRestrictionMessage: paymentTypesQuery.data?.codRestrictionMessage ?? null,
     selectedMethod,
     selectMethod: setSelectedMethod,
     isCardPayment,

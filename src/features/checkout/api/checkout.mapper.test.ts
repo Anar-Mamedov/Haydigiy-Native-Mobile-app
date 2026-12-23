@@ -8,6 +8,7 @@ import {
   mapIyzico3dsHandoff,
   mapMergeRefundMessage,
   mapPaymentMethod,
+  mapPaymentOptions,
 } from './checkout.mapper';
 
 describe('mapPaymentMethod', () => {
@@ -53,6 +54,21 @@ describe('mapPaymentMethod', () => {
       max_order_total: '2500',
     });
     expect(method.maxOrderTotal).toBe(2500);
+  });
+});
+
+describe('mapPaymentOptions', () => {
+  const card = { id: 1, name: 'Kredi Kartı', slug: 'credit_card', commission_rate: 0, service_fee: 0, sort_order: 1 };
+
+  it('maps the methods and trims the cash-on-delivery restriction message', () => {
+    const options = mapPaymentOptions({ types: [card], cod_restriction_message: '  Kapıda ödeme kapalı.  ' });
+
+    expect(options.methods.map((method) => method.slug)).toEqual(['credit_card']);
+    expect(options.codRestrictionMessage).toBe('Kapıda ödeme kapalı.');
+  });
+
+  it.each([null, '', '   '])('treats %p as no restriction', (message) => {
+    expect(mapPaymentOptions({ types: [card], cod_restriction_message: message }).codRestrictionMessage).toBeNull();
   });
 });
 

@@ -5,7 +5,7 @@ import {
   mapCargoCompany,
   mapCheckoutAddress,
   mapInstallmentPlans,
-  mapPaymentMethod,
+  mapPaymentOptions,
 } from './checkout.mapper';
 import { getPaymentTypesDto } from '@/services/payment-type.service';
 import { getCargoCompaniesDto } from '@/services/cargo.service';
@@ -14,15 +14,15 @@ import {
   CargoCompany,
   CheckoutAddress,
   InstallmentPlan,
-  PaymentMethod,
+  PaymentOptions,
 } from '@/types/checkout.types';
 
-/** Payment options for the payment-method list (`GET /payment-types`). */
+/** Payment methods and the cash-on-delivery restriction note (`GET /payment-types`). */
 export function usePaymentTypesQuery() {
-  return useQuery<PaymentMethod[]>({
+  return useQuery<PaymentOptions>({
     queryKey: checkoutKeys.paymentTypes(),
     staleTime: 5 * 60 * 1000,
-    queryFn: async () => (await getPaymentTypesDto()).map(mapPaymentMethod),
+    queryFn: async () => mapPaymentOptions(await getPaymentTypesDto()),
   });
 }
 

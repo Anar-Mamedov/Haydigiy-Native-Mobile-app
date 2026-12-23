@@ -19,6 +19,12 @@ export type PaymentMethod = {
   maxOrderTotal: number | null;
 };
 
+/** The payment-method list plus the note shown when cash on delivery is closed for the customer. */
+export type PaymentOptions = {
+  methods: PaymentMethod[];
+  codRestrictionMessage: string | null;
+};
+
 /** A shipping option from `GET /cargo-companies(/available)`. */
 export type CargoCompany = {
   id: number;

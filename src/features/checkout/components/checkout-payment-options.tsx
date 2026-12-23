@@ -14,6 +14,8 @@ interface CheckoutPaymentOptionsProps {
   /** Single-payment total used for the per-method max-order cap check. */
   orderTotal: number;
   isLoading: boolean;
+  /** Backend note for customers whose cash on delivery is closed; null hides it. */
+  codRestrictionMessage?: string | null;
   /** Locks selection while `/order/token` is in flight (see `isCheckoutLocked`). */
   disabled?: boolean;
 }
@@ -32,6 +34,7 @@ export function CheckoutPaymentOptions({
   onSelect,
   orderTotal,
   isLoading,
+  codRestrictionMessage = null,
   disabled = false,
 }: CheckoutPaymentOptionsProps) {
   return (
@@ -113,6 +116,13 @@ export function CheckoutPaymentOptions({
           );
         })
       )}
+      {!isLoading && codRestrictionMessage ? (
+        <YStack backgroundColor="$orange2" paddingHorizontal="$3.5" paddingVertical="$3">
+          <Paragraph color="$orange11" fontSize={13} lineHeight={18}>
+            {codRestrictionMessage}
+          </Paragraph>
+        </YStack>
+      ) : null}
     </CheckoutSection>
   );
 }

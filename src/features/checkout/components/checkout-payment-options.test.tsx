@@ -89,4 +89,34 @@ describe('CheckoutPaymentOptions', () => {
 
     expect(screen.getByText(/yalnızca kart ile ödeme yapılabilir/)).toBeTruthy();
   });
+
+  it('explains why cash on delivery is closed when the backend sends a restriction', () => {
+    renderWithTamagui(
+      <CheckoutPaymentOptions
+        codRestrictionMessage="Kapıda ödeme seçeneğini geçici olarak kullanamıyorsunuz."
+        isLoading={false}
+        methods={[methods[0]]}
+        onSelect={jest.fn()}
+        orderTotal={1000}
+        selectedSlug="credit_card"
+      />,
+    );
+
+    expect(screen.getByText('Kapıda ödeme seçeneğini geçici olarak kullanamıyorsunuz.')).toBeTruthy();
+  });
+
+  it('keeps the restriction hidden while the methods are loading', () => {
+    renderWithTamagui(
+      <CheckoutPaymentOptions
+        codRestrictionMessage="Kapıda ödeme seçeneğini geçici olarak kullanamıyorsunuz."
+        isLoading
+        methods={[]}
+        onSelect={jest.fn()}
+        orderTotal={1000}
+        selectedSlug=""
+      />,
+    );
+
+    expect(screen.queryByText('Kapıda ödeme seçeneğini geçici olarak kullanamıyorsunuz.')).toBeNull();
+  });
 });
