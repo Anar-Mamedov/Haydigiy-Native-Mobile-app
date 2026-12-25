@@ -178,6 +178,15 @@ describe('mapSearchProductDto', () => {
     ]);
   });
 
+  it('orders the card sizes from smallest to largest', () => {
+    const product = mapSearchProductDto({
+      ...baseProductDto,
+      stock_variants: ['40', '36-38', 'STANDART', '36'].map((name, id) => ({ id, name, quantity: '1', price: null })),
+    });
+
+    expect(product.sizes?.map((size) => size.name)).toEqual(['36', '36-38', '40', 'STANDART']);
+  });
+
   it('carries the product specific size label of list sizes', () => {
     const fromStock = mapSearchProductDto({
       ...baseProductDto,

@@ -22,6 +22,7 @@ import {
 } from '@/types/product.types';
 import { resolveCdnUrl } from '@/utils/cdn';
 import { ProductReviewDto, ProductReviewPageDto } from './product-reviews.dtos';
+import { sortSizes } from '../utils/sort-sizes';
 import { mapVariants, normalizeSizeLabel } from './variant.mapper';
 import { mapBundleItems, mapBundleSummary } from '@/features/bundle/api/bundle.mapper';
 
@@ -375,38 +376,7 @@ function extractSizes(dto: SearchProductDto): ProductSize[] {
       }));
   }
 
-  const sizeOrder: Record<string, number> = {
-    XXS: 0,
-    XS: 1,
-    S: 2,
-    'S-M': 2.5,
-    M: 3,
-    L: 4,
-    'L-XL': 4.5,
-    XL: 5,
-    XXL: 6,
-    '2XL': 6,
-    '2XL-3XL': 6.5,
-    XXXL: 7,
-    '3XL': 7,
-    '3XL-4XL': 7.5,
-    '4XL': 8,
-    '5XL': 9,
-  };
-
-  return [...sizesList].sort((a, b) => {
-    const nameA = String(a.name || '').trim().toUpperCase();
-    const nameB = String(b.name || '').trim().toUpperCase();
-    const orderA = sizeOrder[nameA];
-    const orderB = sizeOrder[nameB];
-    if (orderA !== undefined && orderB !== undefined) return orderA - orderB;
-    if (orderA !== undefined) return -1;
-    if (orderB !== undefined) return 1;
-    const numA = parseInt(nameA.replace(/\D/g, '')) || 0;
-    const numB = parseInt(nameB.replace(/\D/g, '')) || 0;
-    if (numA !== 0 && numB !== 0) return numA - numB;
-    return nameA.localeCompare(nameB, 'tr-TR');
-  });
+  return sortSizes(sizesList);
 }
 
 /**
