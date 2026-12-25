@@ -2,6 +2,7 @@ import { FavoriteItemDto, FavoriteVariantDto } from './favorite.dtos';
 import { FavoriteItem } from '@/types/favorite.types';
 import { ProductVariant } from '@/types/product.types';
 import { mapSearchProductDto } from '@/features/product/api/product.mapper';
+import { sortSizes } from '@/features/product/utils/sort-sizes';
 
 function mapFavoriteVariant(v: FavoriteVariantDto): ProductVariant {
   const qty = typeof v.quantity === 'number' ? v.quantity : parseInt(String(v.quantity || '0'), 10);
@@ -20,7 +21,7 @@ export function mapFavoriteItemDto(dto: FavoriteItemDto): FavoriteItem {
   const product = mapSearchProductDto(dto.product);
 
   const variants: ProductVariant[] = Array.isArray(dto.product.variants)
-    ? dto.product.variants.map(mapFavoriteVariant)
+    ? sortSizes(dto.product.variants.map(mapFavoriteVariant))
     : [];
 
   // The favorites endpoint omits a product-level stock flag, so derive availability

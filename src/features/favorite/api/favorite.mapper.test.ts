@@ -46,3 +46,21 @@ describe('mapFavoriteItemDto stock derivation', () => {
     expect(mapFavoriteItemDto(makeDto()).product.hasStock).toBe(true);
   });
 });
+
+describe('mapFavoriteItemDto size order', () => {
+  it('orders the sizes from smallest to largest', () => {
+    const item = mapFavoriteItemDto(
+      makeDto([
+        { id: 1, name: 'XL', variant_id: 11, quantity: 1 },
+        { id: 2, name: 'S', variant_id: 12, quantity: 1 },
+        { id: 3, name: 'L', variant_id: 13, quantity: 1 },
+      ]),
+    );
+
+    expect(item.product.variants?.map(({ id, name }) => ({ id, name }))).toEqual([
+      { id: '12', name: 'S' },
+      { id: '13', name: 'L' },
+      { id: '11', name: 'XL' },
+    ]);
+  });
+});
