@@ -35,7 +35,7 @@
     "@tamagui/font-inter": "^2.0.0-rc.42",
     "@tamagui/lucide-icons-2": "^2.0.0-rc.42",
     "@tanstack/react-query": "^5.100.11",
-    "axios": "^1.16.1",
+    "axios": "^1.22.0",
     "expo": "^57.0.19",
     "expo-application": "~57.0.2",
     "expo-build-properties": "~57.0.16",
