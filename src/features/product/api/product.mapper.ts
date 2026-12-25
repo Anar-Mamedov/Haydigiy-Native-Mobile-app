@@ -22,7 +22,7 @@ import {
 } from '@/types/product.types';
 import { resolveCdnUrl } from '@/utils/cdn';
 import { ProductReviewDto, ProductReviewPageDto } from './product-reviews.dtos';
-import { sortSizes } from '../utils/sort-sizes';
+import { sortBySizeName, sortSizes } from '../utils/sort-sizes';
 import { mapVariants, normalizeSizeLabel } from './variant.mapper';
 import { mapBundleItems, mapBundleSummary } from '@/features/bundle/api/bundle.mapper';
 
@@ -393,11 +393,11 @@ function mapSizeMeasurementEntry(dto: ProductSizeMeasurementPropertyDto): SizeMe
 
 /**
  * Beden bazlı ölçüleri (`size_measurements`) domain modeline çevirir. Ölçüsü
- * olmayan bedenler düşürülür; ekranda boş satır oluşmaz.
+ * olmayan bedenler düşürülür; ekranda boş satır oluşmaz. Satırlar küçük bedenden büyüğe sıralanır.
  */
 export function mapSizeMeasurements(dtos: ProductSizeMeasurementDto[] | null | undefined): SizeMeasurement[] {
   if (!Array.isArray(dtos)) return [];
-  return dtos.flatMap((dto) => {
+  const mapped = dtos.flatMap((dto) => {
     const measurements = (dto?.properties ?? []).flatMap((property) => {
       const entry = mapSizeMeasurementEntry(property);
       return entry ? [entry] : [];
@@ -405,6 +405,7 @@ export function mapSizeMeasurements(dtos: ProductSizeMeasurementDto[] | null | u
     if (measurements.length === 0) return [];
     return [{ sizeName: (dto?.size_name || '').trim(), measurements }];
   });
+  return sortBySizeName(mapped, (row) => row.sizeName);
 }
 
 export function mapProductDetailDto(dto: any): Product {

@@ -609,6 +609,25 @@ describe('mapSizeMeasurements', () => {
     ).toEqual([{ sizeName: 'L', measurements: [{ key: 'bel', name: 'Bel', value: '76 cm' }] }]);
   });
 
+  // Canlıdaki örnek: beden seçici ile ölçü tablosu aynı sırada olmalı.
+  it('orders the rows from the smallest size, keeping each size with its own values', () => {
+    const mapped = mapSizeMeasurements(
+      [
+        ['S', '37 cm'],
+        ['M', '39 cm'],
+        ['XL', '43 cm'],
+        ['L', '41 cm'],
+      ].map(([size_name, value]) => ({ size_name, properties: [{ parent_name: 'Genişlik', value }] })),
+    );
+
+    expect(mapped.map((row) => [row.sizeName, row.measurements[0].value])).toEqual([
+      ['S', '37 cm'],
+      ['M', '39 cm'],
+      ['L', '41 cm'],
+      ['XL', '43 cm'],
+    ]);
+  });
+
   // Ölçüsüz beden ekranda boş satır oluşturmamalı.
   it('drops sizes whose measurements are empty or unusable', () => {
     expect(
