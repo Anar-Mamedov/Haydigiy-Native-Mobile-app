@@ -58,4 +58,18 @@ describe('mapVariants', () => {
   it('returns an empty array for undefined input', () => {
     expect(mapVariants(undefined)).toEqual([]);
   });
+
+  it('orders the sizes from smallest to largest, keeping each size with its own data', () => {
+    const result = mapVariants([
+      { id: 194, name: '44', pivot: { id: 3, quantity: 0 } },
+      { id: 271, name: '34', pivot: { id: 1, quantity: 5 } },
+      { id: 31, name: '36', pivot: { id: 2, quantity: 2 } },
+    ]);
+
+    expect(result.map(({ name, pivotId, quantity }) => ({ name, pivotId, quantity }))).toEqual([
+      { name: '34', pivotId: '1', quantity: 5 },
+      { name: '36', pivotId: '2', quantity: 2 },
+      { name: '44', pivotId: '3', quantity: 0 },
+    ]);
+  });
 });

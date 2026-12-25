@@ -1,4 +1,5 @@
 import { ProductVariant } from '@/types/product.types';
+import { sortSizes } from '../utils/sort-sizes';
 
 const parseSafely = (value: unknown): number => {
   const num = Number(value);
@@ -53,7 +54,7 @@ export function mapVariant(dto: VariantDto): ProductVariant {
   };
 }
 
-/** Maps an array of variant DTOs (or undefined) to domain variants. */
+/** Maps an array of variant DTOs (or undefined) to domain variants, ordered from the smallest size. */
 export function mapVariants(dtos: VariantDto[] | undefined): ProductVariant[] {
-  return Array.isArray(dtos) ? dtos.map(mapVariant) : [];
+  return Array.isArray(dtos) ? sortSizes(dtos.map(mapVariant)) : [];
 }
