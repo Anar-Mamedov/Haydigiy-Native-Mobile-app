@@ -1,16 +1,5 @@
 import { CardFormValues, GarantiFormData } from '@/types/checkout.types';
-
-function escapeAttr(value: string | number): string {
-  return String(value)
-    .replace(/&/g, '&amp;')
-    .replace(/"/g, '&quot;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-}
-
-function hiddenInput(name: string, value: string | number): string {
-  return `<input type="hidden" name="${escapeAttr(name)}" value="${escapeAttr(value)}" />`;
-}
+import { buildAutoSubmitFormHtml } from './build-auto-submit-form-html';
 
 /**
  * Builds a self-submitting HTML page that POSTs the Garanti 3D Secure form to the
@@ -58,19 +47,5 @@ export function buildGarantiFormHtml(
     ['cardcvv2', card.cvv],
   ];
 
-  const inputs = fields.map(([name, value]) => hiddenInput(name, value)).join('\n      ');
-
-  return `<!DOCTYPE html>
-<html>
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-  </head>
-  <body>
-    <form id="garanti3d" method="post" action="${escapeAttr(garanti.gatewayUrl)}">
-      ${inputs}
-    </form>
-    <script>document.getElementById('garanti3d').submit();</script>
-  </body>
-</html>`;
+  return buildAutoSubmitFormHtml(garanti.gatewayUrl, fields);
 }
