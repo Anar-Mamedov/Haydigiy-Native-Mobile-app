@@ -11,6 +11,8 @@ function formatCardNumber(raw: string): string {
 export interface CardFormController {
   values: CardFormValues;
   digits: string;
+  /** First 8 digits; identifies the card's bank without exposing the card. */
+  bin: string;
   setNumber: (value: string) => void;
   setExpiryMonth: (value: string) => void;
   setExpiryYear: (value: string) => void;
@@ -66,6 +68,7 @@ export function useCardForm(singlePaymentAmount: number, enabled: boolean): Card
   return {
     values: { number, expiryMonth, expiryYear, cvv, owner },
     digits,
+    bin,
     setNumber: (value) => setNumberState(formatCardNumber(value)),
     setExpiryMonth,
     setExpiryYear,

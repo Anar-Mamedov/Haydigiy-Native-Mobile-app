@@ -2,10 +2,14 @@ import { useCallback, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { CheckoutController } from './use-checkout-controller';
-import { mapIyzico3dsHandoff } from '../api/checkout.mapper';
 import { getOrderTokenSummaryError, mapOrderTokenSummary } from '../api/order-token-summary.mapper';
 import { buildGarantiFormHtml } from '../utils/build-garanti-form-html';
-import { resolvePaymentRouterHandoff } from '../utils/payment-router-handoff';
+import {
+  PreparedHandoff,
+  resolvePaymentRouterHandoff,
+  resolvePreparedHandoff,
+  toThreeDSPayload,
+} from '../utils/payment-router-handoff';
 import { getApiErrorMessage } from '../utils/error-message';
 import { isCheckoutPriceChangeMessage } from '../utils/checkout-price-change';
 import { setPurchaseSnapshot } from '../utils/purchase-snapshot';
@@ -13,17 +17,12 @@ import {
   confirmOrderDto,
   getClientIp,
   initializeIyzico3dsDto,
-  Iyzico3dsInitializeResponseDto,
-  PaymentRouterResponseDto,
   routePaymentDto,
 } from '@/services/checkout.service';
 import { cartKeys } from '@/features/cart/api/cart.keys';
-import { Iyzico3dsHandoff } from '@/types/checkout.types';
+import { ThreeDSPayload } from '@/types/checkout.types';
 
 const IP_REGEX = /^(\d{1,3}\.){3}\d{1,3}$/;
-
-/** A 3D Secure hand-off the screen renders in the payment WebView. */
-export type ThreeDSPayload = { kind: 'garanti-form'; html: string } | Iyzico3dsHandoff;
 
 export interface PlaceOrderController {
   submit: () => void;
@@ -44,6 +43,8 @@ export interface PlaceOrderController {
  *   answers with İyzico 3DS → WebView, without the Garanti pre-confirm
  * - card + installment → İyzico `/iyzico-prod/3ds/initialize` → 3DS HTML in
  *   the WebView (the web skips submit-time `/order/token` for this path)
+ * - either card path answered with `directPost` → the WebView posts the card straight
+ *   to the bank, without the Garanti pre-confirm
  *
  * The web keeps the draft row fresh with an on-change `updateOrderToken` effect.
  * Mobile mirrors that background sync. At submit time, non-card and single-card
@@ -137,15 +138,12 @@ export function usePlaceOrder(controller: CheckoutController): PlaceOrderControl
         }
       };
 
-      // Both İyzico entry points reach the same backend `prepare`, which claims the
-      // order and clears the cart itself, so no `/order/confirm` precedes the 3DS.
-      const openIyzico3ds = (
-        response: Iyzico3dsInitializeResponseDto | PaymentRouterResponseDto,
-      ) => {
-        const handoff = mapIyzico3dsHandoff(response);
-        if (!handoff) throw new Error(response.message ?? 'İyzico ödeme sayfası açılamadı.');
+      // The backend `prepare` behind these answers claims the order and clears the cart
+      // itself, so no `/order/confirm` precedes the 3DS.
+      const openPrepared3ds = (handoff: PreparedHandoff) => {
+        const payload = toThreeDSPayload(handoff, card.values);
         markOrderSubmitted();
-        setThreeDS(handoff);
+        setThreeDS(payload);
       };
 
       try {
@@ -199,7 +197,7 @@ export function usePlaceOrder(controller: CheckoutController): PlaceOrderControl
             },
           });
 
-          openIyzico3ds(init);
+          openPrepared3ds(resolvePreparedHandoff(init));
           return;
         }
 
@@ -229,10 +227,9 @@ export function usePlaceOrder(controller: CheckoutController): PlaceOrderControl
         });
 
         const handoff = resolvePaymentRouterHandoff(routerRes, 1);
-        // The backend routes Enpara cards' single payments to a bank-hosted 3DS page.
-        if (handoff.kind === 'hosted-3ds') {
-          markOrderSubmitted();
-          setThreeDS(handoff.handoff);
+        // `directPost`, or the bank-hosted 3DS page of an Enpara card's single payment.
+        if (handoff.kind !== 'garanti-form') {
+          openPrepared3ds(handoff);
           return;
         }
 
