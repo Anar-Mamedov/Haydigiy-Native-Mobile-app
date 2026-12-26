@@ -13,6 +13,7 @@ import {
   AppliedCoupon,
   CargoCompany,
   CheckoutAddress,
+  DirectPostForm,
   GarantiFormData,
   InstallmentPlan,
   Iyzico3dsHandoff,
@@ -262,4 +263,27 @@ export function mapIyzico3dsHandoff(response: Iyzico3dsResponse): Iyzico3dsHando
 
   const url = readFirstFilled(sources, IYZICO_URL_KEYS);
   return url ? { kind: 'url', url } : null;
+}
+
+// ---- Direct post: the device sends the card straight to the bank ----
+
+/**
+ * The bank form of a `directPost` answer; `null` when the backend did not send one.
+ * Card data goes to this address, so anything but https is refused.
+ */
+export function mapDirectPostForm(
+  response: Iyzico3dsInitializeResponseDto | PaymentRouterResponseDto,
+): DirectPostForm | null {
+  const { directPost } = response;
+  if (!directPost) return null;
+
+  const url = directPost.url?.trim() ?? '';
+  if (!/^https:\/\//i.test(url)) throw new Error('Banka ödeme adresi geçersiz.');
+
+  const fields: Record<string, string> = {};
+  Object.entries(directPost.fields ?? {}).forEach(([name, value]) => {
+    if (value === null || value === undefined || value === '') return;
+    fields[name] = String(value);
+  });
+  return { url, fields };
 }
