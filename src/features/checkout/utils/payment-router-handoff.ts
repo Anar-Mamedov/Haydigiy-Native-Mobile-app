@@ -21,7 +21,7 @@ export type PreparedHandoff =
   | { kind: 'hosted-3ds'; handoff: Iyzico3dsHandoff };
 
 export type PaymentRouterHandoff =
-  | { kind: 'hosted-3ds'; handoff: Iyzico3dsHandoff }
+  | PreparedHandoff
   | { kind: 'garanti-form'; form: GarantiFormData };
 
 /**
@@ -40,10 +40,10 @@ export function resolvePreparedHandoff(
 }
 
 /**
- * Reads the `/payment-router` answer: either a 3DS page the bank already rendered
- * (`threeDSHtmlContent`, sent for Enpara single payments and installment payments)
- * or the Garanti form fields the app posts itself. Errors and unsupported gateways
- * throw a user-facing message.
+ * Reads the `/payment-router` answer: a prepared payment (`directPost`, or
+ * `threeDSHtmlContent` for Enpara single payments and installment payments) or the
+ * Garanti form fields the app posts itself. Errors and unsupported gateways throw a
+ * user-facing message.
  */
 export function resolvePaymentRouterHandoff(
   response: PaymentRouterResponseDto,
@@ -53,10 +53,8 @@ export function resolvePaymentRouterHandoff(
     throw new Error(response.message ?? 'Ödeme işlemi başlatılamadı.');
   }
 
-  if (isIyzicoRouterResponse(response)) {
-    const handoff = mapIyzico3dsHandoff(response);
-    if (!handoff) throw new Error(response.message ?? 'İyzico ödeme sayfası açılamadı.');
-    return { kind: 'hosted-3ds', handoff };
+  if (response.directPost || isIyzicoRouterResponse(response)) {
+    return resolvePreparedHandoff(response);
   }
 
   if (!isGarantiRouterResponse(response)) {

@@ -4,6 +4,12 @@ import {
   toThreeDSPayload,
 } from './payment-router-handoff';
 
+const DIRECT_POST = {
+  gateway: 'vakifbank',
+  url: 'https://bank.example/3d',
+  fields: { installmentCount: 3, paymentSystem: '', extra: null },
+};
+
 describe('resolvePaymentRouterHandoff', () => {
   it('throws the router message on an error status', () => {
     expect(() => resolvePaymentRouterHandoff({ status: 'error', message: 'Limit aşıldı.' }, 1)).toThrow(
@@ -48,6 +54,35 @@ describe('resolvePaymentRouterHandoff', () => {
     expect(() => resolvePaymentRouterHandoff({ status: 'success', OrderNumber: '1' }, 1)).toThrow(
       'Bu ödeme için kart altyapısı şu an kullanılamıyor',
     );
+  });
+
+  it('prefers the direct post form over every other field', () => {
+    expect(
+      resolvePaymentRouterHandoff(
+        {
+          status: 'success',
+          directPost: DIRECT_POST,
+          threeDSHtmlContent: '<form></form>',
+          gateway_url: 'https://garanti.example/3d',
+        },
+        1,
+      ),
+    ).toEqual({
+      kind: 'direct-post',
+      form: { url: 'https://bank.example/3d', fields: { installmentCount: '3' } },
+    });
+  });
+
+  it('ignores an empty directPost and keeps the current flow', () => {
+    expect(
+      resolvePaymentRouterHandoff({ directPost: null, threeDSHtmlContent: '<form></form>' }, 1).kind,
+    ).toBe('hosted-3ds');
+  });
+
+  it('shows the router error even when a form comes with it', () => {
+    expect(() =>
+      resolvePaymentRouterHandoff({ status: 'error', message: 'Limit aşıldı.', directPost: DIRECT_POST }, 1),
+    ).toThrow('Limit aşıldı.');
   });
 });
 
