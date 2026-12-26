@@ -1,12 +1,15 @@
 import { useCallback, useState } from 'react';
 import { CardFormController, useCardForm } from '@/features/checkout/hooks/use-card-form';
-import { ThreeDSPayload } from '@/features/checkout/hooks/use-place-order';
 import { buildGarantiFormHtml } from '@/features/checkout/utils/build-garanti-form-html';
 import { getApiErrorMessage } from '@/features/checkout/utils/error-message';
-import { resolvePaymentRouterHandoff } from '@/features/checkout/utils/payment-router-handoff';
+import {
+  resolvePaymentRouterHandoff,
+  toThreeDSPayload,
+} from '@/features/checkout/utils/payment-router-handoff';
 import { setPurchaseSnapshot } from '@/features/checkout/utils/purchase-snapshot';
 import { useCartStore } from '@/features/cart/store/use-cart-store';
 import { getClientIp, routePaymentDto } from '@/services/checkout.service';
+import { ThreeDSPayload } from '@/types/checkout.types';
 import { OrderMergeCardSession } from '@/types/order-merge.types';
 import { isParentOrderNotEligibleError } from '../utils/order-merge-payment-error';
 
@@ -77,8 +80,8 @@ export function useOrderMergePayment(session: OrderMergeCardSession): OrderMerge
       });
 
       const handoff = resolvePaymentRouterHandoff(response, 1);
-      if (handoff.kind === 'hosted-3ds') {
-        setThreeDS(handoff.handoff);
+      if (handoff.kind !== 'garanti-form') {
+        setThreeDS(toThreeDSPayload(handoff, card.values));
         return;
       }
 
