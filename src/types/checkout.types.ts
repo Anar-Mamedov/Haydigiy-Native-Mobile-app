@@ -141,6 +141,21 @@ export type Iyzico3dsHandoff =
   | { kind: 'iyzico-html'; html: string }
   | { kind: 'url'; url: string };
 
+/**
+ * A bank form the app posts the card to by itself, so the card never reaches our
+ * backend. `fields` carries the bank's session data; the card fields are added on
+ * the device.
+ */
+export type DirectPostForm = {
+  url: string;
+  fields: Record<string, string>;
+};
+
+/** A 3D Secure hand-off the screen renders in the payment WebView. */
+export type ThreeDSPayload =
+  | { kind: 'garanti-form' | 'direct-post-form'; html: string }
+  | Iyzico3dsHandoff;
+
 /** Minimal order summary shown on the success / pending screens. */
 export type OrderDetails = {
   orderId?: string;
