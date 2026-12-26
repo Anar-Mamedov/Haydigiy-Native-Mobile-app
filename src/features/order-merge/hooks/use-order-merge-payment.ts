@@ -71,11 +71,7 @@ export function useOrderMergePayment(session: OrderMergeCardSession): OrderMerge
           price: item.unitPrice,
           quantity: item.quantity,
         })),
-        card_number: card.digits,
-        card_holder_name: card.values.owner,
-        expire_month: card.values.expiryMonth,
-        expire_year: card.values.expiryYear,
-        cvv: card.values.cvv,
+        card_bin: card.bin,
         customer_ip: ip,
       });
 

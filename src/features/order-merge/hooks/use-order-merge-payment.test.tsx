@@ -98,10 +98,15 @@ describe('useOrderMergePayment', () => {
         cargo_id: 4,
         payment_method_id: 1,
         basket: [{ name: 'Ürün', price: 125, quantity: 2 }],
-        card_number: '4111111111111111',
+        card_bin: '41111111',
         customer_ip: '10.0.0.1',
       }),
     );
+    // The backend sees only the BIN, never the card itself.
+    const body = JSON.stringify(routePaymentDto.mock.calls[0][0]);
+    expect(body).not.toContain('4111111111111111');
+    expect(body).not.toContain('"123"');
+    expect(body).not.toContain('AYŞE YILMAZ');
     expect(result.current.threeDS).toEqual({ kind: 'iyzico-html', html: '<form>3ds</form>' });
   });
 
@@ -134,6 +139,25 @@ describe('useOrderMergePayment', () => {
     if (payload?.kind !== 'garanti-form') return;
     expect(payload.html).toContain('https://garanti.example/3d');
     expect(payload.html).toContain('1.2.3.4');
+  });
+
+  it('posts the card straight to the bank for a directPost answer', async () => {
+    routePaymentDto.mockResolvedValue({
+      status: 'success',
+      directPost: { url: 'https://bank.example/3d', fields: { installmentCount: 3 } },
+    });
+    const { result } = setup();
+    fillCard(result);
+
+    await act(async () => {
+      result.current.submit();
+    });
+
+    const payload = result.current.threeDS;
+    expect(payload?.kind).toBe('direct-post-form');
+    if (payload?.kind !== 'direct-post-form') return;
+    expect(payload.html).toContain('action="https://bank.example/3d"');
+    expect(payload.html).toContain('name="pan" value="4111111111111111"');
   });
 
   it('shows the router message and lets the customer retry', async () => {
