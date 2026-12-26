@@ -6,7 +6,7 @@ import { WebView, type WebViewNavigation } from 'react-native-webview';
 import { X } from '@/components/ui/icons';
 import { Spinner, useTheme, XStack, YStack } from 'tamagui';
 import { Paragraph } from '@/components/ui/app-paragraph';
-import { ThreeDSPayload } from '../hooks/use-place-order';
+import { ThreeDSPayload } from '@/types/checkout.types';
 
 interface PaymentWebViewProps {
   payload: ThreeDSPayload | null;
@@ -19,7 +19,7 @@ const SUCCESS_PATH = '/odeme-basarili';
 const FAIL_PATH = '/odeme-basarisiz';
 
 /**
- * Full-screen 3D Secure WebView. Renders the Garanti auto-submit form or İyzico
+ * Full-screen 3D Secure WebView. Renders an auto-submit bank form or İyzico
  * 3DS content, lets the bank → callback chain run, then intercepts the final
  * redirect to the web success/failure page and hands the result to the native
  * success/failure screen. Card data lives only in the rendered HTML — never
