@@ -55,6 +55,15 @@ export async function updateOrderTokenDto(
   return response.data;
 }
 
+// ---- Direct post (the card goes from the device to the bank, not through our backend) ----
+
+/** Bank form answered to a client that sends `card_bin`; the client adds the card fields. */
+export interface DirectPostDto {
+  gateway?: string;
+  url?: string;
+  fields?: Record<string, string | number | null | undefined>;
+}
+
 // ---- /payment-router (single payment → Garanti form, or İyzico 3DS for Enpara cards) ----
 
 export interface PaymentRouterRequestDto {
@@ -64,18 +73,22 @@ export interface PaymentRouterRequestDto {
   cargo_id?: number;
   payment_method_id?: number;
   basket: { name: string; price: number; quantity: number }[];
-  card_number: string;
+  /** First 8 card digits: all the backend needs to pick the bank and answer `directPost`. */
+  card_bin?: string;
+  // The card fields are still accepted; they go away once every caller sends only `card_bin`.
+  card_number?: string;
   /** Sent to İyzico when the router picks it; the backend otherwise uses a placeholder name. */
-  card_holder_name: string;
-  expire_month: string;
-  expire_year: string;
-  cvv: string;
+  card_holder_name?: string;
+  expire_month?: string;
+  expire_year?: string;
+  cvv?: string;
   customer_ip: string;
 }
 
 export interface PaymentRouterResponseDto {
   status?: string;
   message?: string;
+  directPost?: DirectPostDto | null;
   data?: Record<string, unknown>;
   [key: string]: unknown;
 }
@@ -95,7 +108,10 @@ export interface Iyzico3dsInitializeRequestDto {
   payment_method_id?: number;
   installment?: number;
   total_price?: number;
-  paymentCard: {
+  /** First 8 card digits: all the backend needs to pick the bank and answer `directPost`. */
+  card_bin?: string;
+  // Still accepted; goes away once every caller sends only `card_bin`.
+  paymentCard?: {
     cardHolderName: string;
     cardNumber: string;
     expireYear: string;
@@ -108,6 +124,7 @@ export interface Iyzico3dsInitializeRequestDto {
 export interface Iyzico3dsInitializeResponseDto {
   status?: string;
   message?: string;
+  directPost?: DirectPostDto | null;
   paymentPageUrl?: string;
   callbackUrl?: string;
   url?: string;
