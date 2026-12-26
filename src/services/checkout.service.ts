@@ -74,14 +74,7 @@ export interface PaymentRouterRequestDto {
   payment_method_id?: number;
   basket: { name: string; price: number; quantity: number }[];
   /** First 8 card digits: all the backend needs to pick the bank and answer `directPost`. */
-  card_bin?: string;
-  // The card fields are still accepted; they go away once every caller sends only `card_bin`.
-  card_number?: string;
-  /** Sent to İyzico when the router picks it; the backend otherwise uses a placeholder name. */
-  card_holder_name?: string;
-  expire_month?: string;
-  expire_year?: string;
-  cvv?: string;
+  card_bin: string;
   customer_ip: string;
 }
 
@@ -109,16 +102,7 @@ export interface Iyzico3dsInitializeRequestDto {
   installment?: number;
   total_price?: number;
   /** First 8 card digits: all the backend needs to pick the bank and answer `directPost`. */
-  card_bin?: string;
-  // Still accepted; goes away once every caller sends only `card_bin`.
-  paymentCard?: {
-    cardHolderName: string;
-    cardNumber: string;
-    expireYear: string;
-    expireMonth: string;
-    cvc: string;
-    registerCard?: '0' | '1';
-  };
+  card_bin: string;
 }
 
 export interface Iyzico3dsInitializeResponseDto {
@@ -161,8 +145,6 @@ export interface OrderConfirmRequestDto {
   cargo_id: number;
   total_price?: string;
   payment_info?: {
-    card_first_4?: string;
-    card_last_6?: string;
     installment_count?: number;
   };
 }
