@@ -187,14 +187,7 @@ export function usePlaceOrder(controller: CheckoutController): PlaceOrderControl
             payment_method_id: selectedMethod.id,
             installment: card.selectedPlan.installment,
             total_price: finalTotal,
-            paymentCard: {
-              cardHolderName: card.values.owner,
-              cardNumber: card.digits,
-              expireYear: card.values.expiryYear,
-              expireMonth: card.values.expiryMonth.padStart(2, '0'),
-              cvc: card.values.cvv,
-              registerCard: '0',
-            },
+            card_bin: card.bin,
           });
 
           openPrepared3ds(resolvePreparedHandoff(init));
@@ -218,11 +211,7 @@ export function usePlaceOrder(controller: CheckoutController): PlaceOrderControl
           cargo_id: selectedCargo.id,
           payment_method_id: selectedMethod.id,
           basket,
-          card_number: card.digits,
-          card_holder_name: card.values.owner,
-          expire_month: card.values.expiryMonth,
-          expire_year: card.values.expiryYear,
-          cvv: card.values.cvv,
+          card_bin: card.bin,
           customer_ip: ip,
         });
 
@@ -242,10 +231,6 @@ export function usePlaceOrder(controller: CheckoutController): PlaceOrderControl
           shipping_address_id: shippingAddress.id,
           billing_address_id: billingId,
           cargo_id: selectedCargo.id,
-          payment_info: {
-            card_first_4: card.digits.slice(0, 4),
-            card_last_6: card.digits.slice(-6),
-          },
         });
 
         const ipForForm =

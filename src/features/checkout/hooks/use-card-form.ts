@@ -10,7 +10,6 @@ function formatCardNumber(raw: string): string {
 
 export interface CardFormController {
   values: CardFormValues;
-  digits: string;
   /** First 8 digits; identifies the card's bank without exposing the card. */
   bin: string;
   setNumber: (value: string) => void;
@@ -40,8 +39,7 @@ export function useCardForm(singlePaymentAmount: number, enabled: boolean): Card
   const [owner, setOwner] = useState('');
   const [selectedInstallment, setSelectedInstallment] = useState(1);
 
-  const digits = number.replace(/\s/g, '');
-  const bin = digits.slice(0, 8);
+  const bin = number.replace(/\s/g, '').slice(0, 8);
 
   const installmentsQuery = useInstallmentPlansQuery(bin, Math.max(1, singlePaymentAmount), enabled);
   const installmentPlans = useMemo(() => installmentsQuery.data ?? [], [installmentsQuery.data]);
@@ -67,7 +65,6 @@ export function useCardForm(singlePaymentAmount: number, enabled: boolean): Card
 
   return {
     values: { number, expiryMonth, expiryYear, cvv, owner },
-    digits,
     bin,
     setNumber: (value) => setNumberState(formatCardNumber(value)),
     setExpiryMonth,

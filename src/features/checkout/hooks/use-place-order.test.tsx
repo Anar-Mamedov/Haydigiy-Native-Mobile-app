@@ -82,8 +82,9 @@ function orderSummary(totalPrice: number): OrderTokenSummary {
 
 const card = {
   isValid: true,
-  digits: '5555444433332222',
+  bin: '55554444',
   values: {
+    number: '5555 4444 3333 2222',
     owner: 'Test User',
     expiryMonth: '4',
     expiryYear: '30',
@@ -378,9 +379,6 @@ describe('usePlaceOrder single payment routed to İyzico', () => {
     await waitFor(() =>
       expect(result.current.threeDS).toEqual({ kind: 'iyzico-html', html: '<html>enpara-3ds</html>' }),
     );
-    expect(routePaymentDto).toHaveBeenCalledWith(
-      expect.objectContaining({ card_holder_name: 'Test User' }),
-    );
     expect(confirmOrderDto).not.toHaveBeenCalled();
     expect(controller.markOrderSubmitted).toHaveBeenCalled();
   });
@@ -418,5 +416,113 @@ describe('usePlaceOrder single payment routed to İyzico', () => {
     expect(result.current.threeDS).toBeNull();
     expect(confirmOrderDto).not.toHaveBeenCalled();
     expect(controller.markOrderSubmitted).not.toHaveBeenCalled();
+  });
+});
+
+// HMA-99: the card goes from the device to the bank; our backend sees only the BIN.
+describe('usePlaceOrder direct post', () => {
+  const directPost = {
+    gateway: 'vakifbank',
+    url: 'https://bank.example/3d',
+    fields: { installmentCount: 3 },
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    clearPurchaseSnapshot();
+  });
+
+  function expectNoCardData(request: object) {
+    const body = JSON.stringify(request);
+    ['5555444433332222', '123', 'Test User'].forEach((secret) => {
+      expect(body).not.toContain(`"${secret}"`);
+    });
+    expect(request).not.toHaveProperty('paymentCard');
+  }
+
+  function expectBankForm(html: string) {
+    expect(html).toContain('action="https://bank.example/3d"');
+    expect(html).toContain('name="pan" value="5555444433332222"');
+    expect(html).toContain('name="expiryYear" value="2030"');
+    expect(html).toContain('name="installmentCount" value="3"');
+  }
+
+  it('posts a single payment to the bank without the Garanti pre-confirm', async () => {
+    routePaymentDto.mockResolvedValueOnce({ status: 'success', directPost });
+    const controller = makeController();
+    const { result } = renderPlaceOrder(controller);
+
+    act(() => {
+      result.current.submit();
+    });
+
+    await waitFor(() => expect(result.current.threeDS?.kind).toBe('direct-post-form'));
+    if (result.current.threeDS?.kind !== 'direct-post-form') return;
+    expectBankForm(result.current.threeDS.html);
+    expect(routePaymentDto).toHaveBeenCalledWith(expect.objectContaining({ card_bin: '55554444' }));
+    expectNoCardData(routePaymentDto.mock.calls[0][0]);
+    expect(confirmOrderDto).not.toHaveBeenCalled();
+    expect(controller.markOrderSubmitted).toHaveBeenCalled();
+  });
+
+  it('posts an installment payment to the bank', async () => {
+    initializeIyzico3dsDto.mockResolvedValueOnce({ status: 'success', directPost });
+    const controller = makeController({
+      card: { ...card, selectedPlan: { installment: 3, perMonth: 970 } },
+    } as unknown as Partial<CheckoutController>);
+    const { result } = renderPlaceOrder(controller);
+
+    act(() => {
+      result.current.submit();
+    });
+
+    await waitFor(() => expect(result.current.threeDS?.kind).toBe('direct-post-form'));
+    if (result.current.threeDS?.kind !== 'direct-post-form') return;
+    expectBankForm(result.current.threeDS.html);
+    expect(initializeIyzico3dsDto).toHaveBeenCalledWith(
+      expect.objectContaining({ card_bin: '55554444', installment: 3 }),
+    );
+    expectNoCardData(initializeIyzico3dsDto.mock.calls[0][0]);
+    expect(controller.markOrderSubmitted).toHaveBeenCalled();
+  });
+
+  it('keeps the order open when the bank address is not https', async () => {
+    routePaymentDto.mockResolvedValueOnce({
+      status: 'success',
+      directPost: { ...directPost, url: 'http://bank.example/3d' },
+    });
+    const controller = makeController();
+    const { result } = renderPlaceOrder(controller);
+
+    act(() => {
+      result.current.submit();
+    });
+
+    await waitFor(() =>
+      expect(controller.setSubmitError).toHaveBeenCalledWith('Banka ödeme adresi geçersiz.'),
+    );
+    expect(result.current.threeDS).toBeNull();
+    expect(controller.markOrderSubmitted).not.toHaveBeenCalled();
+  });
+
+  // Garanti (single payment) never needed the card on our backend; its form is built here.
+  it('keeps the Garanti flow and sends no card data to our backend', async () => {
+    routePaymentDto.mockResolvedValueOnce({
+      gateway_url: 'https://garanti.example/3d',
+      fields: { secure3dhash: 'HASH' },
+    });
+    const { result } = renderPlaceOrder(makeController());
+
+    act(() => {
+      result.current.submit();
+    });
+
+    await waitFor(() => expect(result.current.threeDS?.kind).toBe('garanti-form'));
+    if (result.current.threeDS?.kind !== 'garanti-form') return;
+    expect(result.current.threeDS.html).toContain('name="cardnumber" value="5555444433332222"');
+    expectNoCardData(routePaymentDto.mock.calls[0][0]);
+    expect(confirmOrderDto).toHaveBeenCalledTimes(1);
+    expectNoCardData(confirmOrderDto.mock.calls[0][0]);
+    expect(confirmOrderDto.mock.calls[0][0]).not.toHaveProperty('payment_info');
   });
 });
