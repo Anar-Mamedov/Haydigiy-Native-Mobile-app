@@ -1,4 +1,8 @@
-import { resolvePaymentRouterHandoff } from './payment-router-handoff';
+import {
+  resolvePaymentRouterHandoff,
+  resolvePreparedHandoff,
+  toThreeDSPayload,
+} from './payment-router-handoff';
 
 describe('resolvePaymentRouterHandoff', () => {
   it('throws the router message on an error status', () => {
@@ -44,5 +48,52 @@ describe('resolvePaymentRouterHandoff', () => {
     expect(() => resolvePaymentRouterHandoff({ status: 'success', OrderNumber: '1' }, 1)).toThrow(
       'Bu ödeme için kart altyapısı şu an kullanılamıyor',
     );
+  });
+});
+
+describe('resolvePreparedHandoff', () => {
+  it.each(['http://bank.example/3d', 'javascript:alert(1)', '', undefined])(
+    'refuses to post the card to %p',
+    (url) => {
+      expect(() => resolvePreparedHandoff({ directPost: { url, fields: {} } })).toThrow(
+        'Banka ödeme adresi geçersiz.',
+      );
+    },
+  );
+
+  it('accepts a form without extra fields', () => {
+    expect(resolvePreparedHandoff({ directPost: { url: 'https://bank.example/3d' } })).toEqual({
+      kind: 'direct-post',
+      form: { url: 'https://bank.example/3d', fields: {} },
+    });
+  });
+
+  it('falls back to the bank-hosted page', () => {
+    expect(resolvePreparedHandoff({ paymentPageUrl: 'https://pay.example' })).toEqual({
+      kind: 'hosted-3ds',
+      handoff: { kind: 'url', url: 'https://pay.example' },
+    });
+  });
+
+  it('throws the backend message when there is nothing to open', () => {
+    expect(() => resolvePreparedHandoff({ message: 'Kart reddedildi.' })).toThrow('Kart reddedildi.');
+  });
+});
+
+describe('toThreeDSPayload', () => {
+  const card = { number: '4111 1111 1111 1111', expiryMonth: '12', expiryYear: '30', cvv: '123', owner: 'A' };
+
+  it('renders the direct post form and passes a hosted page through', () => {
+    const payload = toThreeDSPayload(
+      { kind: 'direct-post', form: { url: 'https://bank.example/3d', fields: {} } },
+      card,
+    );
+    expect(payload).toEqual({
+      kind: 'direct-post-form',
+      html: expect.stringContaining('name="pan" value="4111111111111111"'),
+    });
+
+    const handoff = { kind: 'url', url: 'https://pay.example' } as const;
+    expect(toThreeDSPayload({ kind: 'hosted-3ds', handoff }, card)).toBe(handoff);
   });
 });
