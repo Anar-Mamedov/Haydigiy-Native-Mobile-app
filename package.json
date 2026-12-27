@@ -13,11 +13,13 @@
     "test:watch": "jest --watch",
     "typecheck": "tsc --noEmit",
     "postinstall": "patch-package",
-    "build:android": "npx eas build --platform android --profile production",
-    "build:android:apk": "npx eas build --platform android --profile preview-apk",
-    "build:ios": "npx eas build --platform ios --profile production",
-    "update:production": "npx eas update --channel production",
-    "update:preview": "npx eas update --channel preview"
+    "security:scan": "bash scripts/ci/security-scan.sh",
+    "eas-build-pre-install": "bash scripts/ci/security-scan.sh",
+    "build:android": "npm run security:scan && npx eas build --platform android --profile production",
+    "build:android:apk": "npm run security:scan && npx eas build --platform android --profile preview-apk",
+    "build:ios": "npm run security:scan && npx eas build --platform ios --profile production",
+    "update:production": "npm run security:scan && npx eas update --channel production",
+    "update:preview": "npm run security:scan && npx eas update --channel preview"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
