@@ -122,6 +122,9 @@
     "jsdom": {
       "parse5": "^8.1.1"
     },
+    "query-string": {
+      "decode-uri-component": "^0.5.1"
+    },
     "react-native-svg": {
       "css-select": "^7.0.0"
     }
