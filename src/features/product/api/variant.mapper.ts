@@ -50,7 +50,7 @@ export function mapVariant(dto: VariantDto): ProductVariant {
     price: parseSafely(dto.pivot?.price ?? dto.price),
     discountAmount: normalizeDiscountAmount(dto.discount_amount),
     hasStock: quantity > 0,
-    pivotId: dto.pivot?.id != null ? String(dto.pivot.id) : String(dto.id),
+    pivotId: dto.pivot?.id != null ? String(dto.pivot.id) : undefined,
   };
 }
 

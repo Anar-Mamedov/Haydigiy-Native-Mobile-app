@@ -46,11 +46,12 @@ describe('mapVariant', () => {
     expect(mapVariant({ id: 36, name: '36' }).discountAmount).toBeUndefined();
   });
 
-  it('marks out-of-stock and falls back to the variant id when no pivot', () => {
+  // Genel beden id'si pivot id yerine geçmez; stok bildirimi başka ürüne yazılırdı.
+  it('marks out-of-stock and leaves the pivot id empty when no pivot', () => {
     const result = mapVariant({ id: 7, name: '40', quantity: 0 });
     expect(result.hasStock).toBe(false);
     expect(result.quantity).toBe(0);
-    expect(result.pivotId).toBe('7');
+    expect(result.pivotId).toBeUndefined();
   });
 });
 
