@@ -62,13 +62,14 @@ jest.mock('./use-preview-color-options', () => ({
   usePreviewColorOptions: (...args: unknown[]) => mockPreviewColorOptions(...args),
 }));
 
+const mockRequestNotification = jest.fn(async (_variant: unknown) => undefined);
 jest.mock('./use-notify-stock', () => ({
   useNotifyStock: () => ({
     closeConfirmation: jest.fn(),
     isConfirmationOpen: false,
     isNotifying: false,
     isVariantNotified: () => false,
-    requestNotification: jest.fn(async () => undefined),
+    requestNotification: (variant: unknown) => mockRequestNotification(variant),
   }),
 }));
 
@@ -403,6 +404,15 @@ describe('useProductDetailController — beden durumu', () => {
     act(() => result.current.setSelectedVariant(SIZE_L as never));
 
     expect(result.current.isSelectedVariantOutOfStock).toBe(true);
+  });
+
+  it('requests the stock notification with the selected size itself', () => {
+    const { result } = setup();
+
+    act(() => result.current.setSelectedVariant(SIZE_L as never));
+    act(() => result.current.handleNotifyMe());
+
+    expect(mockRequestNotification).toHaveBeenCalledWith(SIZE_L);
   });
 
   it('applies the size the calculator recommends, ignoring letter case', () => {

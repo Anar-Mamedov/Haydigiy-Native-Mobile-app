@@ -265,7 +265,7 @@ export function ProductDetailScreen() {
         onWhatsappPress={controller.handleWhatsappPress}
         isApprovedForSale={displayData.isApprovedForSale}
         isLastOne={selectedVariant?.quantity === 1}
-        isNotified={controller.isVariantNotified(selectedVariant?.id)}
+        isNotified={controller.isVariantNotified(selectedVariant)}
         isNotifying={controller.isNotifying}
         isOutOfStock={controller.isSelectedVariantOutOfStock}
       />
@@ -310,7 +310,7 @@ export function ProductDetailScreen() {
           imageUrl={displayData.imageUrl}
           isApprovedForSale={displayData.isApprovedForSale}
           isLoadingVariants={controller.areProductOptionsLoading}
-          isNotified={controller.isVariantNotified(selectedVariant?.id)}
+          isNotified={controller.isVariantNotified(selectedVariant)}
           isNotifying={controller.isNotifying}
           onNotifyMe={controller.handleNotifyMe}
           onAskQuestion={controller.openQuestions}

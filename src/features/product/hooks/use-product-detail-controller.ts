@@ -247,7 +247,7 @@ export function useProductDetailController() {
 
   const handleNotifyMe = () => {
     // Hata da başarı da hook'un dialogunda gösteriliyor; burada yutulacak bir şey yok.
-    void requestNotification(selectedVariant?.id);
+    void requestNotification(selectedVariant);
   };
 
   // Adds the selected variant to the cart; shared by the sticky footer button and

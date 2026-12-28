@@ -30,13 +30,13 @@ export function ShowcaseQuickAddSheet({ controller }: ShowcaseQuickAddSheetProps
         imageUrl={activeProduct.imageUrl ?? detail?.imageUrl ?? ''}
         isApprovedForSale={detail?.isApprovedForSale ?? true}
         isLoadingVariants={controller.isLoadingVariants}
-        isNotified={notify.isVariantNotified(selectedVariant?.id)}
+        isNotified={notify.isVariantNotified(selectedVariant)}
         isNotifying={notify.isNotifying}
         onClose={controller.close}
         onConfirm={controller.confirm}
         onNotifyMe={() => {
           // Hata da başarı da hook'un dialogunda gösteriliyor.
-          void notify.requestNotification(selectedVariant?.id);
+          void notify.requestNotification(selectedVariant);
         }}
         onSelectVariant={controller.setSelectedVariant}
         open

@@ -74,7 +74,7 @@ export function ProductReviewsScreen() {
 
   const handleNotifyMe = () => {
     // Hata da başarı da hook'un dialogunda gösteriliyor; burada yutulacak bir şey yok.
-    void requestNotification(selectedVariant?.id);
+    void requestNotification(selectedVariant);
   };
   const [showSizeSheet, setShowSizeSheet] = useState(false);
 
@@ -259,7 +259,7 @@ export function ProductReviewsScreen() {
         <SizeSelectionSheet
           featureIcons={query.data.product.featureIcons}
           imageUrl={query.data.product.imageUrl}
-          isNotified={isVariantNotified(selectedVariant?.id)}
+          isNotified={isVariantNotified(selectedVariant)}
           isNotifying={isNotifying}
           onNotifyMe={handleNotifyMe}
           onAskQuestion={() => {

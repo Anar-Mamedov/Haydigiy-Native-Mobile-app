@@ -1,4 +1,5 @@
-import { fireEvent, screen } from '@testing-library/react-native';
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { postNotifyStock } from '@/services/notify-stock.service';
 import { renderWithTamagui } from '@/test/render-with-tamagui';
 import { ProductQuestionsScreen } from './product-questions-screen';
 import { useProductQuestionsQuery } from '../api/product-questions.queries';
@@ -35,19 +36,29 @@ jest.mock('@/features/shipping/api/shipping.queries', () => ({
   useShippingEstimateQuery: () => ({ data: undefined }),
 }));
 
-jest.mock('../hooks/use-notify-stock', () => ({
-  useNotifyStock: () => ({
-    closeConfirmation: jest.fn(),
-    isConfirmationOpen: false,
-    isNotifying: false,
-    isVariantNotified: () => false,
-    requestNotification: jest.fn(),
-  }),
+jest.mock('@/services/notify-stock.service', () => ({
+  postNotifyStock: jest.fn(async () => undefined),
+}));
+
+jest.mock('@/features/auth/store/use-auth-store', () => ({
+  useAuthStore: (selector: (state: { user: { id: number } }) => unknown) =>
+    selector({ user: { id: 1 } }),
 }));
 
 const useQuestionsMock = useProductQuestionsQuery as jest.MockedFunction<
   typeof useProductQuestionsQuery
 >;
+
+const SIZE_M = { id: '101', name: 'M', hasStock: true, price: 309.99 };
+/** `id` genel beden tanımı, `pivotId` ürünün kendi beden satırı; bilerek farklılar. */
+const SOLD_OUT_SIZE = {
+  id: '233',
+  name: 'L',
+  pivotId: '4322',
+  price: 0,
+  quantity: 0,
+  hasStock: false,
+};
 
 function makePage(isBundle: boolean) {
   return {
@@ -61,7 +72,7 @@ function makePage(isBundle: boolean) {
       totalQuantity: 5,
       featureIcons: [],
       // Paket ürünün kendi varyantı yoktur; bedenler paketteki ürünlerde seçilir.
-      variants: isBundle ? [] : [{ id: '101', name: 'M', hasStock: true, price: 309.99 }],
+      variants: isBundle ? [] : [SIZE_M, SOLD_OUT_SIZE],
       isBundle,
       slug: isBundle ? 'deneme-bundle' : 'uzun-kollu-gomlek',
     },
@@ -101,5 +112,21 @@ describe('ProductQuestionsScreen — paket ürün', () => {
     fireEvent.press(screen.getByText('Sepete Ekle'));
 
     expect(mockPush).not.toHaveBeenCalled();
+  });
+});
+
+describe('ProductQuestionsScreen — gelince haber ver', () => {
+  it("requests the product's own size row and marks that size as requested", async () => {
+    renderScreen(false);
+
+    fireEvent.press(screen.getByText('Sepete Ekle'));
+    fireEvent.press(screen.getByLabelText('Beden L stokta yok, gelince haber ver'));
+    fireEvent.press(screen.getByTestId('sheet-notify-me'));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('sheet-notify-requested')).toBeTruthy();
+    });
+    expect(postNotifyStock).toHaveBeenCalledTimes(1);
+    expect(postNotifyStock).toHaveBeenCalledWith(4322);
   });
 });

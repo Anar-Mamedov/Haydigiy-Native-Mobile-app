@@ -23,6 +23,15 @@ jest.mock('@/features/auth/store/use-auth-store', () => ({
 const NOTIFY_STOCK_ERROR_MESSAGE =
   'Bildirim talebiniz gönderilemedi. Lütfen daha sonra tekrar deneyin.';
 
+/**
+ * `id` genel beden tanımı (S, M, L), `pivotId` ürünün kendi beden satırıdır. İkisi
+ * bilerek farklı: aynı olsalardı yanlış kimliğin gönderildiği görünmezdi.
+ */
+const SIZE_M = { id: '232', name: 'M', pivotId: '4820' };
+const SIZE_L = { id: '233', name: 'L', pivotId: '4821' };
+/** Yanıtta pivot satırı gelmeyen beden. */
+const SIZE_WITHOUT_PIVOT = { id: '233', name: 'L', pivotId: undefined };
+
 const postNotifyStockMock = postNotifyStock as jest.MockedFunction<typeof postNotifyStock>;
 
 describe('useNotifyStock', () => {
@@ -32,13 +41,14 @@ describe('useNotifyStock', () => {
     postNotifyStockMock.mockResolvedValue(undefined);
   });
 
-  it('sends the numeric variant id the backend expects', async () => {
+  it("sends the product's own size row, not the generic size id", async () => {
     const { result } = renderHook(() => useNotifyStock());
 
     await act(async () => {
-      await result.current.requestNotification('4821');
+      await result.current.requestNotification(SIZE_L);
     });
 
+    expect(postNotifyStockMock).toHaveBeenCalledTimes(1);
     expect(postNotifyStockMock).toHaveBeenCalledWith(4821);
   });
 
@@ -46,32 +56,54 @@ describe('useNotifyStock', () => {
     const { result } = renderHook(() => useNotifyStock());
 
     await act(async () => {
-      await result.current.requestNotification('4821');
+      await result.current.requestNotification(SIZE_L);
     });
 
     await waitFor(() => {
-      expect(result.current.isVariantNotified('4821')).toBe(true);
+      expect(result.current.isVariantNotified(SIZE_L)).toBe(true);
     });
     expect(result.current.isConfirmationOpen).toBe(true);
-    expect(result.current.isVariantNotified('9999')).toBe(false);
+    expect(result.current.isVariantNotified(SIZE_M)).toBe(false);
   });
 
-  it('ignores a missing or non-numeric variant id', async () => {
+  it('does nothing while no size is selected', async () => {
     const { result } = renderHook(() => useNotifyStock());
 
     await act(async () => {
+      await result.current.requestNotification(null);
       await result.current.requestNotification(undefined);
-      await result.current.requestNotification('abc');
     });
 
     expect(postNotifyStockMock).not.toHaveBeenCalled();
+    expect(result.current.isConfirmationOpen).toBe(false);
+    expect(result.current.isVariantNotified(null)).toBe(false);
+  });
+
+  // Genel beden id'sine düşülseydi talep başka bir ürüne yazılırdı.
+  it.each([
+    ['missing', SIZE_WITHOUT_PIVOT],
+    ['non-numeric', { ...SIZE_L, pivotId: 'abc' }],
+  ])('reports a %s pivot id instead of sending the generic size id', async (_case, variant) => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const { result } = renderHook(() => useNotifyStock());
+
+    await act(async () => {
+      await result.current.requestNotification(variant);
+    });
+
+    expect(postNotifyStockMock).not.toHaveBeenCalled();
+    expect(result.current.isVariantNotified(variant)).toBe(false);
+    expect(result.current.errorMessage).toBe(NOTIFY_STOCK_ERROR_MESSAGE);
+    expect(result.current.isConfirmationOpen).toBe(true);
+
+    warn.mockRestore();
   });
 
   it('leaves no error behind on a successful request', async () => {
     const { result } = renderHook(() => useNotifyStock());
 
     await act(async () => {
-      await result.current.requestNotification('4821');
+      await result.current.requestNotification(SIZE_L);
     });
 
     expect(result.current.errorMessage).toBeNull();
@@ -85,10 +117,10 @@ describe('useNotifyStock', () => {
     const { result } = renderHook(() => useNotifyStock());
 
     await act(async () => {
-      await result.current.requestNotification('4821');
+      await result.current.requestNotification(SIZE_L);
     });
 
-    expect(result.current.isVariantNotified('4821')).toBe(false);
+    expect(result.current.isVariantNotified(SIZE_L)).toBe(false);
     expect(result.current.isNotifying).toBe(false);
     expect(result.current.isConfirmationOpen).toBe(true);
     expect(result.current.errorMessage).toBe(NOTIFY_STOCK_ERROR_MESSAGE);
@@ -102,7 +134,7 @@ describe('useNotifyStock', () => {
     const { result } = renderHook(() => useNotifyStock());
 
     await act(async () => {
-      await result.current.requestNotification('4821');
+      await result.current.requestNotification(SIZE_L);
     });
 
     act(() => {
@@ -121,12 +153,12 @@ describe('useNotifyStock', () => {
       const { result } = renderHook(() => useNotifyStock());
 
       await act(async () => {
-        await result.current.requestNotification('4821');
+        await result.current.requestNotification(SIZE_L);
       });
 
       expect(postNotifyStockMock).not.toHaveBeenCalled();
       expect(mockPush).toHaveBeenCalledWith('/profile');
-      expect(result.current.isVariantNotified('4821')).toBe(false);
+      expect(result.current.isVariantNotified(SIZE_L)).toBe(false);
     });
 
     it('sends the held request as soon as the session opens', async () => {
@@ -134,7 +166,7 @@ describe('useNotifyStock', () => {
       const { rerender, result } = renderHook(() => useNotifyStock());
 
       await act(async () => {
-        await result.current.requestNotification('4821');
+        await result.current.requestNotification(SIZE_L);
       });
       expect(postNotifyStockMock).not.toHaveBeenCalled();
 
@@ -147,7 +179,7 @@ describe('useNotifyStock', () => {
         expect(postNotifyStockMock).toHaveBeenCalledWith(4821);
       });
       await waitFor(() => {
-        expect(result.current.isVariantNotified('4821')).toBe(true);
+        expect(result.current.isVariantNotified(SIZE_L)).toBe(true);
       });
       expect(result.current.isConfirmationOpen).toBe(true);
     });
@@ -157,7 +189,7 @@ describe('useNotifyStock', () => {
       const { rerender, result } = renderHook(() => useNotifyStock());
 
       await act(async () => {
-        await result.current.requestNotification('4821');
+        await result.current.requestNotification(SIZE_L);
       });
 
       mockUser = { id: 1 };
@@ -182,7 +214,7 @@ describe('useNotifyStock', () => {
       const { rerender, result } = renderHook(() => useNotifyStock());
 
       await act(async () => {
-        await result.current.requestNotification('4821');
+        await result.current.requestNotification(SIZE_L);
       });
 
       mockUser = { id: 1 };
@@ -194,22 +226,25 @@ describe('useNotifyStock', () => {
         expect(result.current.errorMessage).toBe(NOTIFY_STOCK_ERROR_MESSAGE);
       });
       expect(result.current.isConfirmationOpen).toBe(true);
-      expect(result.current.isVariantNotified('4821')).toBe(false);
+      expect(result.current.isVariantNotified(SIZE_L)).toBe(false);
 
       warn.mockRestore();
     });
 
-    it('does not navigate when there is no usable variant id', async () => {
+    it('does not send the visitor to login for a size that cannot be requested', async () => {
+      const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
       mockUser = null;
       const { result } = renderHook(() => useNotifyStock());
 
       await act(async () => {
         await result.current.requestNotification(undefined);
-        await result.current.requestNotification('abc');
+        await result.current.requestNotification(SIZE_WITHOUT_PIVOT);
       });
 
       expect(mockPush).not.toHaveBeenCalled();
       expect(postNotifyStockMock).not.toHaveBeenCalled();
+
+      warn.mockRestore();
     });
   });
 });
