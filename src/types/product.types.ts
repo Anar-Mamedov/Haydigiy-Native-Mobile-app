@@ -152,7 +152,10 @@ export type ProductVariant = {
   /** Bu beden seçilince görülen toplam indirim (TL). Kuralı backend'dedir; indirim yoksa `undefined`. */
   discountAmount?: number;
   hasStock: boolean;
-  /** Product-variant pivot id; this is the `variant_id` the cart API expects. */
+  /**
+   * Product-variant pivot id (`product_variant.id`); this is the `variant_id` the cart and
+   * stock notification APIs expect. `undefined` when the response carries no pivot.
+   */
   pivotId?: string;
 };
 
