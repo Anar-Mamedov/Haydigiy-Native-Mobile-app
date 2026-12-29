@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { ProductDetailScreen } from './product-detail-screen';
 import { useProductDetailsQuery } from '@/features/product/api/product.queries';
+import { mapProductDetailDto } from '@/features/product/api/product.mapper';
+import { useAgeVerificationStore } from '@/features/product/store/use-age-verification-store';
 import { renderWithTamagui } from '@/test/render-with-tamagui';
 
 const mockBack = jest.fn();
@@ -61,6 +63,28 @@ jest.mock('@/utils/recently-viewed', () => ({
   trackViewedProduct: jest.fn(),
 }));
 
+// Aşağı çekerek kapatma hareketi kendi testinde sınanır; hareket kütüphanesi jest'te çalışmıyor.
+jest.mock('@/components/ui/pull-to-dismiss-scroll-view', () => ({
+  PullToDismissScrollView: ({ children }: { children: React.ReactNode }) => children,
+}));
+
+// Geçiş animasyonundan sonra yüklenen alt bölümler (yorum, soru, açıklama) bu ekran testlerinin konusu değil.
+jest.mock('@/components/ui/deferred-mount', () => ({
+  DeferredMount: () => null,
+}));
+
+jest.mock('@/features/insider/hooks/use-insider-page-tracking', () => ({
+  useTrackProductDetailView: jest.fn(),
+}));
+
+jest.mock('@/features/analytics/hooks/use-analytics-commerce-tracking', () => ({
+  useTrackAnalyticsProductView: jest.fn(),
+}));
+
+jest.mock('@/features/insider/components/insider-recommendation-sections', () => ({
+  InsiderRecommendationSections: () => null,
+}));
+
 jest.mock('../hooks/use-preview-color-options', () => ({
   usePreviewColorOptions: () => undefined,
 }));
@@ -115,6 +139,76 @@ describe('ProductDetailScreen', () => {
 
       expect(mockBack).toHaveBeenCalledTimes(1);
       expect(mockReplace).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('age confirmation', () => {
+    const PRODUCT_NAME = 'Vücut Çorabı Siyah';
+    const QUESTION = '18 yaşından büyük müsünüz?';
+
+    function renderProduct(requiresAgeVerification: boolean) {
+      jest.mocked(useProductDetailsQuery).mockReturnValue({
+        data: mapProductDetailDto({
+          id: 113768,
+          name: PRODUCT_NAME,
+          slug: 'vucut-corabi-siyah-113768',
+          price: 249.99,
+          requires_age_verification: requiresAgeVerification,
+        }),
+        error: null,
+        isError: false,
+        isPending: false,
+        refetch: jest.fn(),
+      } as never);
+
+      return renderWithTamagui(<ProductDetailScreen />);
+    }
+
+    beforeEach(() => {
+      useAgeVerificationStore.setState({ isConfirmed: false });
+    });
+
+    it('asks before showing anything of an adult product and shows it after "Evet"', () => {
+      renderProduct(true);
+
+      expect(screen.getByText(QUESTION)).toBeTruthy();
+      expect(screen.queryByText(PRODUCT_NAME, { exact: false })).toBeNull();
+      expect(screen.queryByText('Sepete Ekle')).toBeNull();
+
+      fireEvent.press(screen.getByRole('button', { name: 'Evet' }));
+
+      expect(screen.queryByText(QUESTION)).toBeNull();
+      expect(screen.getByText(PRODUCT_NAME, { exact: false })).toBeTruthy();
+      expect(mockBack).not.toHaveBeenCalled();
+    });
+
+    it('leaves the product page with "Hayır" and asks again next time', () => {
+      const first = renderProduct(true);
+      fireEvent.press(screen.getByRole('button', { name: 'Hayır' }));
+
+      expect(mockBack).toHaveBeenCalledTimes(1);
+      expect(screen.queryByText(PRODUCT_NAME, { exact: false })).toBeNull();
+      first.unmount();
+
+      renderProduct(true);
+      expect(screen.getByText(QUESTION)).toBeTruthy();
+    });
+
+    it('goes home with "Hayır" when the product was opened from a link', () => {
+      mockCanGoBack = false;
+      renderProduct(true);
+
+      fireEvent.press(screen.getByRole('button', { name: 'Hayır' }));
+
+      expect(mockReplace).toHaveBeenCalledWith('/');
+      expect(mockBack).not.toHaveBeenCalled();
+    });
+
+    it('does not ask for a regular product', () => {
+      renderProduct(false);
+
+      expect(screen.queryByText(QUESTION)).toBeNull();
+      expect(screen.getByText(PRODUCT_NAME, { exact: false })).toBeTruthy();
     });
   });
 });

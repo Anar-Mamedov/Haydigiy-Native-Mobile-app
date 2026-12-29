@@ -5,6 +5,7 @@ import { formatCurrency } from '@/utils/format-currency';
 import { SizeSelectionSheet } from '../components/size-selection-sheet';
 import { BundleSelectionSheet } from '../components/bundle-selection-sheet';
 import { BundleItemsPreview } from '../components/bundle-items-preview';
+import { useProductAgeGate } from '../hooks/use-product-age-gate';
 import { useProductDetailController } from '../hooks/use-product-detail-controller';
 import { ProductCodeBadge } from '../components/product-code-badge';
 import { PRODUCT_CODE_BADGE_OFFSET } from '../utils/product-code-badge';
@@ -13,6 +14,7 @@ import { isMissingResourceApiError } from '@/utils/api-error';
 import { handleLinkPress } from '@/utils/link-handler';
 
 // Subcomponents
+import { AgeVerificationPrompt } from '../components/age-verification-prompt';
 import { ProductDetailHeader } from '../components/product-detail-header';
 import { ProductCarousel } from '../components/product-carousel';
 import { ProductInfo } from '../components/product-info';
@@ -44,6 +46,7 @@ import { SizeCalculatorModal } from '../components/size-calculator-modal';
 export function ProductDetailScreen() {
   const controller = useProductDetailController();
   const { bundle, displayData, displayPricing, product, selectedVariant } = controller;
+  const ageGate = useProductAgeGate(product);
 
   if (controller.isPending && !controller.previewProduct) {
     return (
@@ -82,6 +85,16 @@ export function ProductDetailScreen() {
       <AppScreen scrollable={false} padding={0} gap={0}>
         <ProductDetailHeader onBack={controller.handleBack} />
         <EmptyState description="Seçilen ürün bulunamadı." title="Ürün Bulunamadı" />
+      </AppScreen>
+    );
+  }
+
+  // Yetişkin ürünü: onay gelene kadar ürünün hiçbir parçası çizilmez.
+  if (ageGate.isOpen) {
+    return (
+      <AppScreen scrollable={false} padding={0} gap={0}>
+        <ProductDetailHeader onBack={controller.handleBack} />
+        <AgeVerificationPrompt onConfirm={ageGate.confirm} onReject={controller.handleBack} />
       </AppScreen>
     );
   }
