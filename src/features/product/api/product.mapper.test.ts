@@ -365,6 +365,15 @@ describe('mapProductDetailDto', () => {
     expect(mapProductDetailDto(baseDetailDto).rankingText).toBeNull();
   });
 
+  it('asks for the age confirmation only when the backend requires it', () => {
+    const baseDetailDto = { id: 113768, name: 'Vücut Çorabı', slug: 'vucut-corabi-113768', price: 249.99 };
+
+    expect(mapProductDetailDto({ ...baseDetailDto, requires_age_verification: true }).requiresAgeVerification).toBe(true);
+    expect(mapProductDetailDto({ ...baseDetailDto, requires_age_verification: false }).requiresAgeVerification).toBe(false);
+    // Alanı henüz göndermeyen backend sürümünde soru çıkmaz.
+    expect(mapProductDetailDto(baseDetailDto).requiresAgeVerification).toBe(false);
+  });
+
   it('maps the detail variants with their pivot data and product specific size label', () => {
     const product = mapProductDetailDto({
       id: 80872,

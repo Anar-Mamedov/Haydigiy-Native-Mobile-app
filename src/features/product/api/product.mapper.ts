@@ -526,6 +526,7 @@ export function mapProductDetailDto(dto: any): Product {
     favoritesCount: dto.favorites_count,
     totalQuantity: dto.total_quantity,
     isApprovedForSale,
+    requiresAgeVerification: dto.requires_age_verification === true,
     isBundle,
     bundleItems,
     bundleSummary,
