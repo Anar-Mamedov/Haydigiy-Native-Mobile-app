@@ -250,6 +250,11 @@ export type Product = {
   model?: ProductModel | null;
   variantOnModel?: ProductVariantOnModel | null;
   /**
+   * Ürün sayfası açılmadan önce 18 yaş onayı istenir mi? Kararı backend verir ve yalnız detay
+   * cevabında gönderir (`requires_age_verification`).
+   */
+  requiresAgeVerification?: boolean;
+  /**
    * Ürün bir paket (bundle) mi? Bundle listede normal ürün gibi görünür ama detayda
    * paketteki HER ürün için ayrı beden seçilir ve sepete bundle ucundan eklenir.
    */
